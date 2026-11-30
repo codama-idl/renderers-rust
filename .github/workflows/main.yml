@@ -94,7 +94,7 @@ jobs:
       id-token: write
     uses: codama-idl/release-tools/.github/workflows/release.yml@v1
     with:
-      release-version: 3.x
+      release-version: 4.x
     secrets: inherit
 
   dependabot:
