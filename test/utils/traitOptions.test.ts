@@ -1,16 +1,15 @@
+import { getFromRenderMap } from '@codama/fragments';
+import { camelCase } from '@codama/fragments/casing';
 import {
     accountNode,
     arrayTypeNode,
     bytesTypeNode,
-    camelCase,
     definedTypeNode,
-    enumEmptyVariantTypeNode,
-    enumStructVariantTypeNode,
     enumTypeNode,
-    fixedSizeTypeNode,
-    instructionArgumentNode,
+    enumVariantTypeNode,
+    fixedSizeTransformNode,
     instructionNode,
-    numberTypeNode,
+    integerTypeNode,
     prefixedCountNode,
     programNode,
     publicKeyTypeNode,
@@ -18,7 +17,6 @@ import {
     structFieldTypeNode,
     structTypeNode,
 } from '@codama/nodes';
-import { getFromRenderMap } from '@codama/renderers-core';
 import { visit } from '@codama/visitors-core';
 import { describe, expect, test } from 'vitest';
 
@@ -29,13 +27,12 @@ describe('default values', () => {
     test('it defaults to a set of traits for data enums', () => {
         // Given a data enum defined type.
         const node = definedTypeNode({
-            name: 'Command',
+            identifier: 'Command',
             type: enumTypeNode([
-                enumStructVariantTypeNode(
-                    'Play',
-                    structTypeNode([structFieldTypeNode({ name: 'guess', type: numberTypeNode('u16') })]),
-                ),
-                enumEmptyVariantTypeNode('Quit'),
+                enumVariantTypeNode('Play', {
+                    data: structTypeNode([structFieldTypeNode({ identifier: 'guess', type: integerTypeNode('u16') })]),
+                }),
+                enumVariantTypeNode('Quit'),
             ]),
         });
 
@@ -52,8 +49,8 @@ describe('default values', () => {
     test('it defaults to a set of traits for scalar enums', () => {
         // Given a scalar enum defined type.
         const node = definedTypeNode({
-            name: 'Feedback',
-            type: enumTypeNode([enumEmptyVariantTypeNode('Good'), enumEmptyVariantTypeNode('Bad')]),
+            identifier: 'Feedback',
+            type: enumTypeNode([enumVariantTypeNode('Good'), enumVariantTypeNode('Bad')]),
         });
 
         // When we get the traits from the node using the default options.
@@ -76,10 +73,10 @@ describe('default values', () => {
         // Given an account node.
         const node = accountNode({
             data: structTypeNode([
-                structFieldTypeNode({ name: 'x', type: numberTypeNode('u64') }),
-                structFieldTypeNode({ name: 'y', type: numberTypeNode('u64') }),
+                structFieldTypeNode({ identifier: 'x', type: integerTypeNode('u64') }),
+                structFieldTypeNode({ identifier: 'y', type: integerTypeNode('u64') }),
             ]),
-            name: 'Coordinates',
+            identifier: 'Coordinates',
         });
 
         // When we get the traits from the node using the default options.
@@ -96,10 +93,10 @@ describe('default values', () => {
         // Given a defined type node that should use custom traits.
         const node = accountNode({
             data: structTypeNode([
-                structFieldTypeNode({ name: 'x', type: numberTypeNode('u64') }),
-                structFieldTypeNode({ name: 'y', type: numberTypeNode('u64') }),
+                structFieldTypeNode({ identifier: 'x', type: integerTypeNode('u64') }),
+                structFieldTypeNode({ identifier: 'y', type: integerTypeNode('u64') }),
             ]),
-            name: 'Coordinates',
+            identifier: 'Coordinates',
         });
 
         // When we get the traits from the node using the
@@ -119,10 +116,10 @@ describe('default values', () => {
         // Given a defined type node that should use custom traits.
         const node = accountNode({
             data: structTypeNode([
-                structFieldTypeNode({ name: 'x', type: numberTypeNode('u64') }),
-                structFieldTypeNode({ name: 'y', type: numberTypeNode('u64') }),
+                structFieldTypeNode({ identifier: 'x', type: integerTypeNode('u64') }),
+                structFieldTypeNode({ identifier: 'y', type: integerTypeNode('u64') }),
             ]),
-            name: 'Coordinates',
+            identifier: 'Coordinates',
         });
 
         // When we get the traits from the node using custom traits
@@ -150,13 +147,12 @@ describe('base traits', () => {
     test('it uses both the base and data enum traits', () => {
         // Given a data enum defined type.
         const node = definedTypeNode({
-            name: 'Command',
+            identifier: 'Command',
             type: enumTypeNode([
-                enumStructVariantTypeNode(
-                    'Play',
-                    structTypeNode([structFieldTypeNode({ name: 'guess', type: numberTypeNode('u16') })]),
-                ),
-                enumEmptyVariantTypeNode('Quit'),
+                enumVariantTypeNode('Play', {
+                    data: structTypeNode([structFieldTypeNode({ identifier: 'guess', type: integerTypeNode('u16') })]),
+                }),
+                enumVariantTypeNode('Quit'),
             ]),
         });
 
@@ -174,8 +170,8 @@ describe('base traits', () => {
     test('it uses both the base and scalar enum traits', () => {
         // Given a scalar enum defined type.
         const node = definedTypeNode({
-            name: 'Feedback',
-            type: enumTypeNode([enumEmptyVariantTypeNode('Good'), enumEmptyVariantTypeNode('Bad')]),
+            identifier: 'Feedback',
+            type: enumTypeNode([enumVariantTypeNode('Good'), enumVariantTypeNode('Bad')]),
         });
 
         // When we get the traits from the node using custom base and scalar enum defaults.
@@ -193,10 +189,10 @@ describe('base traits', () => {
         // Given an account node.
         const node = accountNode({
             data: structTypeNode([
-                structFieldTypeNode({ name: 'x', type: numberTypeNode('u64') }),
-                structFieldTypeNode({ name: 'y', type: numberTypeNode('u64') }),
+                structFieldTypeNode({ identifier: 'x', type: integerTypeNode('u64') }),
+                structFieldTypeNode({ identifier: 'y', type: integerTypeNode('u64') }),
             ]),
-            name: 'Coordinates',
+            identifier: 'Coordinates',
         });
 
         // When we get the traits from the node using custom base and struct defaults.
@@ -213,8 +209,8 @@ describe('base traits', () => {
     test('it never uses traits for type aliases', () => {
         // Given a defined type node that is not an enum or struct.
         const node = definedTypeNode({
-            name: 'Score',
-            type: numberTypeNode('u64'),
+            identifier: 'Score',
+            type: integerTypeNode('u64'),
         });
 
         // When we get the traits from the node such that we have base defaults.
@@ -230,8 +226,8 @@ describe('base traits', () => {
     test('it identifies feature flags under all default traits', () => {
         // Given a scalar enum defined type.
         const node = definedTypeNode({
-            name: 'Feedback',
-            type: enumTypeNode([enumEmptyVariantTypeNode('Good'), enumEmptyVariantTypeNode('Bad')]),
+            identifier: 'Feedback',
+            type: enumTypeNode([enumVariantTypeNode('Good'), enumVariantTypeNode('Bad')]),
         });
 
         // When we get the traits from the node such that:
@@ -258,8 +254,8 @@ describe('base traits', () => {
     test('it renders traits correctly when they are all under feature flags', () => {
         // Given a scalar enum defined type.
         const node = definedTypeNode({
-            name: 'Feedback',
-            type: enumTypeNode([enumEmptyVariantTypeNode('Good'), enumEmptyVariantTypeNode('Bad')]),
+            identifier: 'Feedback',
+            type: enumTypeNode([enumVariantTypeNode('Good'), enumVariantTypeNode('Bad')]),
         });
 
         // When we get the traits from the node such that
@@ -285,8 +281,8 @@ describe('overridden traits', () => {
     test('it replaces all default traits with the overridden traits', () => {
         // Given a scalar enum defined type.
         const node = definedTypeNode({
-            name: 'Feedback',
-            type: enumTypeNode([enumEmptyVariantTypeNode('Good'), enumEmptyVariantTypeNode('Bad')]),
+            identifier: 'Feedback',
+            type: enumTypeNode([enumVariantTypeNode('Good'), enumVariantTypeNode('Bad')]),
         });
 
         // When we get the traits from the node such that:
@@ -306,8 +302,8 @@ describe('overridden traits', () => {
     test('it finds traits to override when using pascal case', () => {
         // Given a scalar enum defined type.
         const node = definedTypeNode({
-            name: 'Feedback',
-            type: enumTypeNode([enumEmptyVariantTypeNode('Good'), enumEmptyVariantTypeNode('Bad')]),
+            identifier: 'Feedback',
+            type: enumTypeNode([enumVariantTypeNode('Good'), enumVariantTypeNode('Bad')]),
         });
 
         // When we get the traits from the node such that
@@ -324,8 +320,8 @@ describe('overridden traits', () => {
     test('it identifies feature flags under all overridden traits', () => {
         // Given a scalar enum defined type.
         const node = definedTypeNode({
-            name: 'Feedback',
-            type: enumTypeNode([enumEmptyVariantTypeNode('Good'), enumEmptyVariantTypeNode('Bad')]),
+            identifier: 'Feedback',
+            type: enumTypeNode([enumVariantTypeNode('Good'), enumVariantTypeNode('Bad')]),
         });
 
         // When we get the traits from the node such that:
@@ -346,8 +342,8 @@ describe('fully qualified name traits', () => {
     test('it can use fully qualified names for traits instead of importing them', () => {
         // Given a scalar enum defined type.
         const node = definedTypeNode({
-            name: 'Feedback',
-            type: enumTypeNode([enumEmptyVariantTypeNode('Good'), enumEmptyVariantTypeNode('Bad')]),
+            identifier: 'Feedback',
+            type: enumTypeNode([enumVariantTypeNode('Good'), enumVariantTypeNode('Bad')]),
         });
 
         // When we get the traits from the node such that we use fully qualified names.
@@ -368,11 +364,11 @@ describe('fully qualified name traits', () => {
 describe('conditional try_to_vec generation', () => {
     test('it generates try_to_vec method when BorshSerialize is present', () => {
         // Given an instruction node.
-        const node = instructionNode({ name: 'transfer' });
+        const node = instructionNode({ identifier: 'transfer' });
 
         // When we render the instruction with default traits (which include BorshSerialize).
         const renderMap = visit(
-            rootNode(programNode({ instructions: [node], name: 'myProgram', publicKey: '1111' })),
+            rootNode(programNode({ identifier: 'myProgram', instructions: [node], publicKey: '1111' })),
             getRenderMapVisitor(),
         );
 
@@ -387,11 +383,11 @@ describe('conditional try_to_vec generation', () => {
 
     test('it does not generate try_to_vec method when BorshSerialize is removed', () => {
         // Given an instruction node.
-        const node = instructionNode({ name: 'transfer' });
+        const node = instructionNode({ identifier: 'transfer' });
 
         // When we render the instruction without BorshSerialize trait.
         const renderMap = visit(
-            rootNode(programNode({ instructions: [node], name: 'myProgram', publicKey: '1111' })),
+            rootNode(programNode({ identifier: 'myProgram', instructions: [node], publicKey: '1111' })),
             getRenderMapVisitor({
                 traitOptions: {
                     baseDefaults: ['Clone', 'Debug'], // No BorshSerialize
@@ -411,16 +407,16 @@ describe('conditional try_to_vec generation', () => {
     test('it generates try_to_vec for instruction args when BorshSerialize is present', () => {
         // Given an instruction node with arguments.
         const node = instructionNode({
-            arguments: [
-                instructionArgumentNode({ name: camelCase('amount'), type: numberTypeNode('u64') }),
-                instructionArgumentNode({ name: camelCase('memo'), type: numberTypeNode('u8') }),
-            ],
-            name: 'transfer',
+            data: structTypeNode([
+                structFieldTypeNode({ identifier: camelCase('amount'), type: integerTypeNode('u64') }),
+                structFieldTypeNode({ identifier: camelCase('memo'), type: integerTypeNode('u8') }),
+            ]),
+            identifier: 'transfer',
         });
 
         // When we render the instruction with default traits.
         const renderMap = visit(
-            rootNode(programNode({ instructions: [node], name: 'myProgram', publicKey: '1111' })),
+            rootNode(programNode({ identifier: 'myProgram', instructions: [node], publicKey: '1111' })),
             getRenderMapVisitor(),
         );
 
@@ -435,11 +431,11 @@ describe('conditional try_to_vec generation', () => {
 
     test('it handles fully qualified BorshSerialize in templates', () => {
         // Given an instruction node.
-        const node = instructionNode({ name: 'transfer' });
+        const node = instructionNode({ identifier: 'transfer' });
 
         // When we render with fully qualified BorshSerialize trait.
         const renderMap = visit(
-            rootNode(programNode({ instructions: [node], name: 'myProgram', publicKey: '1111' })),
+            rootNode(programNode({ identifier: 'myProgram', instructions: [node], publicKey: '1111' })),
             getRenderMapVisitor({
                 traitOptions: {
                     baseDefaults: ['borsh::BorshSerialize', 'borsh::BorshDeserialize'],
@@ -457,11 +453,11 @@ describe('conditional try_to_vec generation', () => {
 
     test('it respects overrides that exclude BorshSerialize', () => {
         // Given an instruction node.
-        const node = instructionNode({ name: 'transfer' });
+        const node = instructionNode({ identifier: 'transfer' });
 
         // When we render the instruction with overrides that exclude BorshSerialize.
         const renderMap = visit(
-            rootNode(programNode({ instructions: [node], name: 'myProgram', publicKey: '1111' })),
+            rootNode(programNode({ identifier: 'myProgram', instructions: [node], publicKey: '1111' })),
             getRenderMapVisitor({
                 traitOptions: {
                     baseDefaults: ['BorshSerialize', 'BorshDeserialize'],
@@ -485,18 +481,18 @@ describe('conditional serde field attributes', () => {
         // Given an account with a Pubkey field.
         const node = accountNode({
             data: structTypeNode([
-                structFieldTypeNode({ name: 'authority', type: publicKeyTypeNode() }),
+                structFieldTypeNode({ identifier: 'authority', type: publicKeyTypeNode() }),
                 structFieldTypeNode({
-                    name: 'tokens',
-                    type: arrayTypeNode(publicKeyTypeNode(), prefixedCountNode(numberTypeNode('u32'))),
+                    identifier: 'tokens',
+                    type: arrayTypeNode(publicKeyTypeNode(), prefixedCountNode(integerTypeNode('u32'))),
                 }),
             ]),
-            name: 'myAccount',
+            identifier: 'myAccount',
         });
 
         // When we render with serde in base defaults but no feature flags.
         const renderMap = visit(
-            rootNode(programNode({ accounts: [node], name: 'myProgram', publicKey: '1111' })),
+            rootNode(programNode({ accounts: [node], identifier: 'myProgram', publicKey: '1111' })),
             getRenderMapVisitor({
                 traitOptions: {
                     baseDefaults: [
@@ -525,18 +521,18 @@ describe('conditional serde field attributes', () => {
         // Given an account with a Pubkey field.
         const node = accountNode({
             data: structTypeNode([
-                structFieldTypeNode({ name: 'authority', type: publicKeyTypeNode() }),
+                structFieldTypeNode({ identifier: 'authority', type: publicKeyTypeNode() }),
                 structFieldTypeNode({
-                    name: 'tokens',
-                    type: arrayTypeNode(publicKeyTypeNode(), prefixedCountNode(numberTypeNode('u32'))),
+                    identifier: 'tokens',
+                    type: arrayTypeNode(publicKeyTypeNode(), prefixedCountNode(integerTypeNode('u32'))),
                 }),
             ]),
-            name: 'myAccount',
+            identifier: 'myAccount',
         });
 
         // When we render without serde traits.
         const renderMap = visit(
-            rootNode(programNode({ accounts: [node], name: 'myProgram', publicKey: '1111' })),
+            rootNode(programNode({ accounts: [node], identifier: 'myProgram', publicKey: '1111' })),
             getRenderMapVisitor({
                 traitOptions: {
                     baseDefaults: ['BorshSerialize', 'BorshDeserialize', 'Clone', 'Debug'],
@@ -557,16 +553,16 @@ describe('conditional serde field attributes', () => {
         const node = accountNode({
             data: structTypeNode([
                 structFieldTypeNode({
-                    name: 'signature',
-                    type: fixedSizeTypeNode(bytesTypeNode(), 64),
+                    identifier: 'signature',
+                    type: bytesTypeNode({ transforms: [fixedSizeTransformNode(64)] }),
                 }),
             ]),
-            name: 'myAccount',
+            identifier: 'myAccount',
         });
 
         // When we render with serde not feature-flagged.
         const renderMap = visit(
-            rootNode(programNode({ accounts: [node], name: 'myProgram', publicKey: '1111' })),
+            rootNode(programNode({ accounts: [node], identifier: 'myProgram', publicKey: '1111' })),
             getRenderMapVisitor({
                 traitOptions: {
                     baseDefaults: ['serde::Serialize', 'serde::Deserialize', 'Clone', 'Debug'],
@@ -584,13 +580,13 @@ describe('conditional serde field attributes', () => {
     test('it uses custom feature names for serde field attributes', () => {
         // Given an account with a Pubkey field.
         const node = accountNode({
-            data: structTypeNode([structFieldTypeNode({ name: 'authority', type: publicKeyTypeNode() })]),
-            name: 'myAccount',
+            data: structTypeNode([structFieldTypeNode({ identifier: 'authority', type: publicKeyTypeNode() })]),
+            identifier: 'myAccount',
         });
 
         // When we render with serde under a custom feature name.
         const renderMap = visit(
-            rootNode(programNode({ accounts: [node], name: 'myProgram', publicKey: '1111' })),
+            rootNode(programNode({ accounts: [node], identifier: 'myProgram', publicKey: '1111' })),
             getRenderMapVisitor({
                 traitOptions: {
                     baseDefaults: ['BorshSerialize', 'BorshDeserialize', 'serde::Serialize', 'serde::Deserialize'],
@@ -612,13 +608,13 @@ describe('conditional serde field attributes', () => {
     test('it respects overrides for serde field attributes', () => {
         // Given an account with a Pubkey field.
         const node = accountNode({
-            data: structTypeNode([structFieldTypeNode({ name: 'authority', type: publicKeyTypeNode() })]),
-            name: 'myAccount',
+            data: structTypeNode([structFieldTypeNode({ identifier: 'authority', type: publicKeyTypeNode() })]),
+            identifier: 'myAccount',
         });
 
         // When we render with overrides that include serde but not feature-flagged.
         const renderMap = visit(
-            rootNode(programNode({ accounts: [node], name: 'myProgram', publicKey: '1111' })),
+            rootNode(programNode({ accounts: [node], identifier: 'myProgram', publicKey: '1111' })),
             getRenderMapVisitor({
                 traitOptions: {
                     baseDefaults: ['Clone', 'Debug'],

@@ -1,4 +1,5 @@
 import { CODAMA_ERROR__RENDERERS__UNSUPPORTED_NODE, CodamaError } from '@codama/errors';
+import { pascalCase, snakeCase } from '@codama/fragments/casing';
 import {
     AccountNode,
     arrayTypeNode,
@@ -7,16 +8,14 @@ import {
     definedTypeNode,
     fixedCountNode,
     InstructionNode,
+    IntegerTypeNode,
+    integerTypeNode,
     isNode,
-    NumberTypeNode,
-    numberTypeNode,
-    parseDocs,
-    pascalCase,
     prefixedCountNode,
     REGISTERED_TYPE_NODE_KINDS,
     remainderCountNode,
-    resolveNestedTypeNode,
-    snakeCase,
+    tupleTypeNode,
+    TypeNode,
 } from '@codama/nodes';
 import { extendVisitor, mergeVisitor, pipe, visit } from '@codama/visitors-core';
 
@@ -46,7 +45,6 @@ export function getTypeManifestVisitor(options: {
     let parentName: string | null = options.parentName ?? null;
     let nestedStruct: boolean = options.nestedStruct ?? false;
     let inlineStruct: boolean = false;
-    let parentSize: NumberTypeNode | number | null = null;
     let parentNode: AccountNode | DefinedTypeNode | InstructionNode | null = null;
 
     return pipe(
@@ -61,7 +59,7 @@ export function getTypeManifestVisitor(options: {
         v =>
             extendVisitor(v, {
                 visitAccount(account, { self }) {
-                    parentName = pascalCase(account.name);
+                    parentName = pascalCase(account.identifier);
                     parentNode = account;
                     const manifest = visit(account.data, self);
                     const traits = getTraitsFromNode(account);
@@ -92,8 +90,13 @@ export function getTypeManifestVisitor(options: {
                         };
                     }
 
-                    const prefix = resolveNestedTypeNode(arrayType.count.prefix);
-                    if (prefix.endian === 'le') {
+                    if (!isNode(arrayType.count, 'prefixedCountNode')) {
+                        // TODO: Add to the Rust validator.
+                        throw new Error('Array size not supported by Borsh');
+                    }
+
+                    const prefix = arrayType.count.prefix;
+                    if (prefix.endian !== 'be') {
                         switch (prefix.format) {
                             case 'u32':
                                 return {
@@ -127,8 +130,7 @@ export function getTypeManifestVisitor(options: {
                 },
 
                 visitBooleanType(booleanType) {
-                    const resolvedSize = resolveNestedTypeNode(booleanType.size);
-                    if (resolvedSize.format === 'u8' && resolvedSize.endian === 'le') {
+                    if (booleanType.size.format === 'u8' && booleanType.size.endian !== 'be') {
                         return {
                             imports: new ImportMap(),
                             nestedStructs: [],
@@ -140,19 +142,24 @@ export function getTypeManifestVisitor(options: {
                     throw new Error('Bool size not supported by Borsh');
                 },
 
-                visitBytesType(_bytesType, { self }) {
+                visitBytesType(bytesType, { self }) {
+                    const size = getSize(bytesType);
                     let arraySize: CountNode = remainderCountNode();
-                    if (typeof parentSize === 'number') {
-                        arraySize = fixedCountNode(parentSize);
-                    } else if (parentSize && typeof parentSize === 'object') {
-                        arraySize = prefixedCountNode(parentSize);
+                    if (typeof size === 'number') {
+                        arraySize = fixedCountNode(size);
+                    } else if (size) {
+                        arraySize = prefixedCountNode(size);
                     }
-                    const arrayType = arrayTypeNode(numberTypeNode('u8'), arraySize);
+                    const arrayType = arrayTypeNode(integerTypeNode('u8'), arraySize);
                     return visit(arrayType, self);
                 },
 
+                visitDateTimeType(dateTimeType, { self }) {
+                    return visit(dateTimeType.number, self);
+                },
+
                 visitDefinedType(definedType, { self }) {
-                    parentName = pascalCase(definedType.name);
+                    parentName = pascalCase(definedType.identifier);
                     parentNode = definedType;
                     const manifest = visit(definedType.type, self);
                     const traits = getTraitsFromNode(definedType);
@@ -162,13 +169,13 @@ export function getTypeManifestVisitor(options: {
 
                     const renderedType = isNode(definedType.type, ['enumTypeNode', 'structTypeNode'])
                         ? manifest.type
-                        : `pub type ${pascalCase(definedType.name)} = ${manifest.type};`;
+                        : `pub type ${pascalCase(definedType.identifier)} = ${manifest.type};`;
 
                     return { ...manifest, type: `${traits.render}${renderedType}` };
                 },
 
                 visitDefinedTypeLink(node) {
-                    const pascalCaseDefinedType = pascalCase(node.name);
+                    const pascalCaseDefinedType = pascalCase(node.identifier);
                     const importFrom = getImportFrom(node);
                     return {
                         imports: new ImportMap().add(`${importFrom}::${pascalCaseDefinedType}`),
@@ -177,66 +184,8 @@ export function getTypeManifestVisitor(options: {
                     };
                 },
 
-                visitEnumEmptyVariantType(enumEmptyVariantType) {
-                    const name = pascalCase(enumEmptyVariantType.name);
-                    return {
-                        imports: new ImportMap(),
-                        nestedStructs: [],
-                        type: `${name},`,
-                    };
-                },
-
-                visitEnumStructVariantType(enumStructVariantType, { self }) {
-                    const name = pascalCase(enumStructVariantType.name);
-                    const originalParentName = parentName;
-
-                    if (!originalParentName) {
-                        throw new Error('Enum struct variant type must have a parent name.');
-                    }
-
-                    inlineStruct = true;
-                    parentName = pascalCase(originalParentName) + name;
-                    const typeManifest = visit(enumStructVariantType.struct, self);
-                    inlineStruct = false;
-                    parentName = originalParentName;
-
-                    return {
-                        ...typeManifest,
-                        type: `${name} ${typeManifest.type},`,
-                    };
-                },
-
-                visitEnumTupleVariantType(enumTupleVariantType, { self }) {
-                    const name = pascalCase(enumTupleVariantType.name);
-                    const originalParentName = parentName;
-
-                    if (!originalParentName) {
-                        throw new Error('Enum struct variant type must have a parent name.');
-                    }
-
-                    parentName = pascalCase(originalParentName) + name;
-                    const childManifest = visit(enumTupleVariantType.tuple, self);
-                    parentName = originalParentName;
-
-                    let derive = '';
-                    if (parentNode && childManifest.type === '(Address)') {
-                        derive = getSerdeFieldAttribute(
-                            'serde_with::As::<serde_with::DisplayFromStr>',
-                            parentNode,
-                            traitOptions,
-                        );
-                    } else if (parentNode && childManifest.type === '(Vec<Address>)') {
-                        derive = getSerdeFieldAttribute(
-                            'serde_with::As::<Vec<serde_with::DisplayFromStr>>',
-                            parentNode,
-                            traitOptions,
-                        );
-                    }
-
-                    return {
-                        ...childManifest,
-                        type: `${derive}${name}${childManifest.type},`,
-                    };
+                visitDurationType(durationType, { self }) {
+                    return visit(durationType.number, self);
                 },
 
                 visitEnumType(enumType, { self }) {
@@ -261,8 +210,7 @@ export function getTypeManifestVisitor(options: {
                         };
                     }
 
-                    const enumSize = resolveNestedTypeNode(enumType.size);
-                    if (enumSize.format !== 'u8') {
+                    if (enumType.size.format !== 'u8') {
                         // TODO: Add to the Rust validator.
                         throw new Error('Custom enum discriminators are only supported by Borsh on u8-sized enums');
                     }
@@ -287,11 +235,98 @@ export function getTypeManifestVisitor(options: {
                     };
                 },
 
-                visitFixedSizeType(fixedSizeType, { self }) {
-                    parentSize = fixedSizeType.size;
-                    const manifest = visit(fixedSizeType.type, self);
-                    parentSize = null;
-                    return manifest;
+                visitEnumVariantType(enumVariantType, { self }) {
+                    const name = pascalCase(enumVariantType.identifier);
+                    const data = enumVariantType.data;
+                    if (!data) {
+                        return {
+                            imports: new ImportMap(),
+                            nestedStructs: [],
+                            type: `${name},`,
+                        };
+                    }
+
+                    const originalParentName = parentName;
+
+                    if (!originalParentName) {
+                        throw new Error('Enum struct variant type must have a parent name.');
+                    }
+
+                    if (isNode(data, 'structTypeNode')) {
+                        inlineStruct = true;
+                        parentName = pascalCase(originalParentName) + name;
+                        const typeManifest = visit(data, self);
+                        inlineStruct = false;
+                        parentName = originalParentName;
+
+                        return {
+                            ...typeManifest,
+                            type: `${name} ${typeManifest.type},`,
+                        };
+                    }
+
+                    // Any data other than a struct or a tuple is rendered as a tuple of one item.
+                    parentName = pascalCase(originalParentName) + name;
+                    const childManifest = visit(isNode(data, 'tupleTypeNode') ? data : tupleTypeNode([data]), self);
+                    parentName = originalParentName;
+
+                    let derive = '';
+                    if (parentNode && childManifest.type === '(Address)') {
+                        derive = getSerdeFieldAttribute(
+                            'serde_with::As::<serde_with::DisplayFromStr>',
+                            parentNode,
+                            traitOptions,
+                        );
+                    } else if (parentNode && childManifest.type === '(Vec<Address>)') {
+                        derive = getSerdeFieldAttribute(
+                            'serde_with::As::<Vec<serde_with::DisplayFromStr>>',
+                            parentNode,
+                            traitOptions,
+                        );
+                    }
+
+                    return {
+                        ...childManifest,
+                        type: `${derive}${name}${childManifest.type},`,
+                    };
+                },
+
+                visitFixedPointType(fixedPointType, { self }) {
+                    return visit(fixedPointType.number, self);
+                },
+
+                visitFloatType(floatType) {
+                    if (floatType.endian === 'be') {
+                        // TODO: Add to the Rust validator.
+                        throw new Error('Number endianness not supported by Borsh');
+                    }
+
+                    return {
+                        imports: new ImportMap(),
+                        nestedStructs: [],
+                        type: floatType.format,
+                    };
+                },
+
+                visitIntegerType(integerType) {
+                    if (integerType.endian === 'be') {
+                        // TODO: Add to the Rust validator.
+                        throw new Error('Number endianness not supported by Borsh');
+                    }
+
+                    if (integerType.format === 'shortU16') {
+                        return {
+                            imports: new ImportMap().add('solana_short_vec::ShortU16'),
+                            nestedStructs: [],
+                            type: 'ShortU16',
+                        };
+                    }
+
+                    return {
+                        imports: new ImportMap(),
+                        nestedStructs: [],
+                        type: integerType.format,
+                    };
                 },
 
                 visitMapType(mapType, { self }) {
@@ -305,32 +340,10 @@ export function getTypeManifestVisitor(options: {
                     };
                 },
 
-                visitNumberType(numberType) {
-                    if (numberType.endian !== 'le') {
-                        // TODO: Add to the Rust validator.
-                        throw new Error('Number endianness not supported by Borsh');
-                    }
-
-                    if (numberType.format === 'shortU16') {
-                        return {
-                            imports: new ImportMap().add('solana_short_vec::ShortU16'),
-                            nestedStructs: [],
-                            type: 'ShortU16',
-                        };
-                    }
-
-                    return {
-                        imports: new ImportMap(),
-                        nestedStructs: [],
-                        type: numberType.format,
-                    };
-                },
-
                 visitOptionType(optionType, { self }) {
                     const childManifest = visit(optionType.item, self);
 
-                    const optionPrefix = resolveNestedTypeNode(optionType.prefix);
-                    if (optionPrefix.format === 'u8' && optionPrefix.endian === 'le') {
+                    if (optionType.prefix.format === 'u8' && optionType.prefix.endian !== 'be') {
                         return {
                             ...childManifest,
                             type: `Option<${childManifest.type}>`,
@@ -350,7 +363,7 @@ export function getTypeManifestVisitor(options: {
                 },
 
                 visitRemainderOptionType(node) {
-                    throw new CodamaError(CODAMA_ERROR__RENDERERS__UNSUPPORTED_NODE, { kind: node.kind, node });
+                    throw new CodamaError(CODAMA_ERROR__RENDERERS__UNSUPPORTED_NODE, { path: [node] });
                 },
 
                 visitSetType(setType, { self }) {
@@ -362,15 +375,9 @@ export function getTypeManifestVisitor(options: {
                     };
                 },
 
-                visitSizePrefixType(sizePrefixType, { self }) {
-                    parentSize = resolveNestedTypeNode(sizePrefixType.prefix);
-                    const manifest = visit(sizePrefixType.type, self);
-                    parentSize = null;
-                    return manifest;
-                },
-
-                visitStringType() {
-                    if (!parentSize) {
+                visitStringType(stringType) {
+                    const size = getSize(stringType);
+                    if (!size) {
                         return {
                             imports: new ImportMap().add(`spl_collections::TrailingStr`),
                             nestedStructs: [],
@@ -378,16 +385,16 @@ export function getTypeManifestVisitor(options: {
                         };
                     }
 
-                    if (typeof parentSize === 'number') {
+                    if (typeof size === 'number') {
                         return {
                             imports: new ImportMap(),
                             nestedStructs: [],
-                            type: `[u8; ${parentSize}]`,
+                            type: `[u8; ${size}]`,
                         };
                     }
 
-                    if (isNode(parentSize, 'numberTypeNode') && parentSize.endian === 'le') {
-                        switch (parentSize.format) {
+                    if (size.endian !== 'be') {
+                        switch (size.format) {
                             case 'u32':
                                 return {
                                     imports: new ImportMap(),
@@ -397,7 +404,7 @@ export function getTypeManifestVisitor(options: {
                             case 'u8':
                             case 'u16':
                             case 'u64': {
-                                const prefix = parentSize.format.toUpperCase();
+                                const prefix = size.format.toUpperCase();
                                 return {
                                     imports: new ImportMap().add(`spl_collections::${prefix}PrefixedStr`),
                                     nestedStructs: [],
@@ -405,7 +412,7 @@ export function getTypeManifestVisitor(options: {
                                 };
                             }
                             default:
-                                throw new Error(`'String size not supported: ${parentSize.format}`);
+                                throw new Error(`'String size not supported: ${size.format}`);
                         }
                     }
 
@@ -422,7 +429,7 @@ export function getTypeManifestVisitor(options: {
                         throw new Error('Struct field type must have a parent name.');
                     }
 
-                    parentName = pascalCase(originalParentName) + pascalCase(structFieldType.name);
+                    parentName = pascalCase(originalParentName) + pascalCase(structFieldType.identifier);
                     nestedStruct = true;
                     inlineStruct = false;
 
@@ -432,9 +439,10 @@ export function getTypeManifestVisitor(options: {
                     inlineStruct = originalInlineStruct;
                     nestedStruct = originalNestedStruct;
 
-                    const fieldName = snakeCase(structFieldType.name);
-                    const docblock = rustDocblock(parseDocs(structFieldType.docs));
-                    const resolvedNestedType = resolveNestedTypeNode(structFieldType.type);
+                    const fieldName = snakeCase(structFieldType.identifier);
+                    const docblock = rustDocblock(structFieldType.docs);
+                    const resolvedNestedType = structFieldType.type;
+                    const fieldSize = getSize(structFieldType.type);
 
                     let derive = '';
                     if (parentNode) {
@@ -458,8 +466,8 @@ export function getTypeManifestVisitor(options: {
                             derive = getSerdeFieldAttribute('serde_big_array::BigArray', parentNode, traitOptions);
                         } else if (
                             isNode(resolvedNestedType, ['bytesTypeNode', 'stringTypeNode']) &&
-                            isNode(structFieldType.type, 'fixedSizeTypeNode') &&
-                            structFieldType.type.size > 32
+                            typeof fieldSize === 'number' &&
+                            fieldSize > 32
                         ) {
                             derive = getSerdeFieldAttribute(
                                 'serde_with::As::<serde_with::Bytes>',
@@ -491,7 +499,7 @@ export function getTypeManifestVisitor(options: {
 
                     if (nestedStruct) {
                         const nestedTraits = getTraitsFromNode(
-                            definedTypeNode({ name: originalParentName, type: structType }),
+                            definedTypeNode({ identifier: originalParentName, type: structType }),
                         );
                         mergedManifest.imports.mergeWith(nestedTraits.imports);
                         return {
@@ -525,10 +533,22 @@ export function getTypeManifestVisitor(options: {
                 },
 
                 visitZeroableOptionType(node) {
-                    throw new CodamaError(CODAMA_ERROR__RENDERERS__UNSUPPORTED_NODE, { kind: node.kind, node });
+                    throw new CodamaError(CODAMA_ERROR__RENDERERS__UNSUPPORTED_NODE, { path: [node] });
                 },
             }),
     );
+}
+
+/**
+ * The size of a type node from its own transforms, i.e. a fixed number of bytes or a size prefix.
+ * Transforms apply innermost first, so the first size transform is the one closest to the data.
+ */
+function getSize(node: TypeNode): IntegerTypeNode | number | null {
+    for (const transform of node.transforms ?? []) {
+        if (isNode(transform, 'fixedSizeTransformNode')) return transform.size;
+        if (isNode(transform, 'sizePrefixTransformNode')) return transform.prefix;
+    }
+    return null;
 }
 
 function mergeManifests(manifests: TypeManifest[]): Pick<TypeManifest, 'imports' | 'nestedStructs'> {

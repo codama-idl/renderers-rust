@@ -5,7 +5,7 @@
 
 {{ imports }}
 
-{{ macros.docblock(account.docs) }}
+{{ macros.docblock(account.docs | docLines) }}
 {{ typeManifest.type }}
 
 {% for nestedStruct in typeManifest.nestedStructs %}
@@ -14,7 +14,7 @@
 
 {{ discriminatorConstants }}
 
-impl {{ account.name | pascalCase }} {
+impl {{ account.identifier | pascalCase }} {
   {% if account.size != null %}
     pub const LEN: usize = {{ account.size }};
   {% endif %}
@@ -27,12 +27,12 @@ impl {{ account.name | pascalCase }} {
     ///
     {% for seed in seeds %}
       {% if seed.kind === 'constantPdaSeedNode' and seed.value.kind === 'programIdValueNode' %}
-        ///   {{ loop.index0 }}. `crate::{{ program.name | snakeCase | upper }}_ID`
+        ///   {{ loop.index0 }}. `crate::{{ program.identifier | snakeCase | upper }}_ID`
       {% elif seed.kind === 'constantPdaSeedNode' %}
-        ///   {{ loop.index0 }}. `{{ account.name | pascalCase }}::PREFIX{{ '.' + index if constantSeeds.length > 1 }}`
+        ///   {{ loop.index0 }}. `{{ account.identifier | pascalCase }}::PREFIX{{ '.' + index if constantSeeds.length > 1 }}`
         {% set index = index + 1 %}
       {% else %}
-        ///   {{ loop.index0 }}. {{ seed.name | snakeCase }} (`{{ seed.typeManifest.type }}`)
+        ///   {{ loop.index0 }}. {{ seed.identifier | snakeCase }} (`{{ seed.typeManifest.type }}`)
       {% endif %}
     {% endfor %}
     {% if constantSeeds.length > 1 %}
@@ -55,7 +55,7 @@ impl {{ account.name | pascalCase }} {
       {% if hasVariableSeeds %}
           {% for seed in seeds %}
             {% if seed.kind === 'variablePdaSeedNode' %}
-              {{ seed.name | snakeCase }}: {{ seed.typeManifest.type }},
+              {{ seed.identifier | snakeCase }}: {{ seed.typeManifest.type }},
             {% endif %}
           {% endfor %}
       {% endif %}
@@ -65,22 +65,22 @@ impl {{ account.name | pascalCase }} {
         &[
           {% for seed in seeds %}
             {% if seed.kind === 'constantPdaSeedNode' and seed.value.kind === 'programIdValueNode' %}
-              crate::{{ program.name | snakeCase | upper }}_ID.as_ref(),
+              crate::{{ program.identifier | snakeCase | upper }}_ID.as_ref(),
             {% elif seed.kind === 'constantPdaSeedNode' %}
               {{ seed.valueManifest.render }}.as_bytes(),
             {% elif seed.kind == 'variablePdaSeedNode' and seed.resolvedType.kind == 'publicKeyTypeNode' %}
-              {{ seed.name | snakeCase }}.as_ref(),
+              {{ seed.identifier | snakeCase }}.as_ref(),
             {% elif seed.kind == 'variablePdaSeedNode' and seed.resolvedType.kind == 'bytesTypeNode' %}
-              &{{ seed.name | snakeCase }},
-            {% elif seed.kind == 'variablePdaSeedNode' and seed.resolvedType.kind == 'numberTypeNode' %}
-              &{{ seed.name | snakeCase }}.{{ 'to_le_bytes' if seed.resolvedType.endian == 'le' else 'to_be_bytes' }}(),
+              &{{ seed.identifier | snakeCase }},
+            {% elif seed.kind == 'variablePdaSeedNode' and seed.resolvedType.kind == 'integerTypeNode' %}
+              &{{ seed.identifier | snakeCase }}.{{ 'to_be_bytes' if seed.resolvedType.endian == 'be' else 'to_le_bytes' }}(),
             {% else %}
-              {{ seed.name | snakeCase }}.to_string().as_ref(),
+              {{ seed.identifier | snakeCase }}.to_string().as_ref(),
             {% endif %}
           {% endfor %}
           &[bump],
         ],
-        &crate::{{ program.name | snakeCase | upper }}_ID,
+        &crate::{{ program.identifier | snakeCase | upper }}_ID,
       )
     }
 
@@ -88,9 +88,9 @@ impl {{ account.name | pascalCase }} {
     {% if hasVariableSeeds %}
         {% for seed in seeds %}
           {% if seed.kind == 'variablePdaSeedNode' and seed.resolvedType.kind == 'publicKeyTypeNode' %}
-            {{ seed.name | snakeCase }}: &{{ seed.typeManifest.type }},
+            {{ seed.identifier | snakeCase }}: &{{ seed.typeManifest.type }},
           {% elif seed.kind === 'variablePdaSeedNode' %}
-            {{ seed.name | snakeCase }}: {{ seed.typeManifest.type }},
+            {{ seed.identifier | snakeCase }}: {{ seed.typeManifest.type }},
           {% endif %}
         {% endfor %}
     {% endif %}
@@ -99,21 +99,21 @@ impl {{ account.name | pascalCase }} {
         &[
           {% for seed in seeds %}
             {% if seed.kind === 'constantPdaSeedNode' and seed.value.kind === 'programIdValueNode' %}
-              crate::{{ program.name | snakeCase | upper }}_ID.as_ref(),
+              crate::{{ program.identifier | snakeCase | upper }}_ID.as_ref(),
             {% elif seed.kind === 'constantPdaSeedNode' %}
               {{ seed.valueManifest.render }}.as_bytes(),
             {% elif seed.kind == 'variablePdaSeedNode' and seed.resolvedType.kind == 'publicKeyTypeNode' %}
-              {{ seed.name | snakeCase }}.as_ref(),
+              {{ seed.identifier | snakeCase }}.as_ref(),
             {% elif seed.kind == 'variablePdaSeedNode' and seed.resolvedType.kind == 'bytesTypeNode' %}
-              &{{ seed.name | snakeCase }},
-            {% elif seed.kind == 'variablePdaSeedNode' and seed.resolvedType.kind == 'numberTypeNode' %}
-              &{{ seed.name | snakeCase }}.{{ 'to_le_bytes' if seed.resolvedType.endian == 'le' else 'to_be_bytes' }}(),
+              &{{ seed.identifier | snakeCase }},
+            {% elif seed.kind == 'variablePdaSeedNode' and seed.resolvedType.kind == 'integerTypeNode' %}
+              &{{ seed.identifier | snakeCase }}.{{ 'to_be_bytes' if seed.resolvedType.endian == 'be' else 'to_le_bytes' }}(),
             {% else %}
-              {{ seed.name | snakeCase }}.to_string().as_ref(),
+              {{ seed.identifier | snakeCase }}.to_string().as_ref(),
             {% endif %}
           {% endfor %}
         ],
-        &crate::{{ program.name | snakeCase | upper }}_ID,
+        &crate::{{ program.identifier | snakeCase | upper }}_ID,
       )
     }
   {% endif %}
@@ -125,7 +125,7 @@ impl {{ account.name | pascalCase }} {
   }
 }
 
-impl<'a> TryFrom<&solana_account_info::AccountInfo<'a>> for {{ account.name | pascalCase }} {
+impl<'a> TryFrom<&solana_account_info::AccountInfo<'a>> for {{ account.identifier | pascalCase }} {
   type Error = std::io::Error;
 
   fn try_from(account_info: &solana_account_info::AccountInfo<'a>) -> Result<Self, Self::Error> {
@@ -135,53 +135,53 @@ impl<'a> TryFrom<&solana_account_info::AccountInfo<'a>> for {{ account.name | pa
 }
 
 #[cfg(feature = "fetch")]
-pub fn fetch_{{ account.name | snakeCase }}(
+pub fn fetch_{{ account.identifier | snakeCase }}(
   rpc: &solana_rpc_client::rpc_client::RpcClient,
   address: &solana_address::Address,
-) -> Result<crate::shared::DecodedAccount<{{ account.name | pascalCase }}>, std::io::Error> {
-  let accounts = fetch_all_{{ account.name | snakeCase }}(rpc, &[*address])?;
+) -> Result<crate::shared::DecodedAccount<{{ account.identifier | pascalCase }}>, std::io::Error> {
+  let accounts = fetch_all_{{ account.identifier | snakeCase }}(rpc, &[*address])?;
   Ok(accounts[0].clone())
 }
 
 #[cfg(feature = "fetch")]
-pub fn fetch_all_{{ account.name | snakeCase }}(
+pub fn fetch_all_{{ account.identifier | snakeCase }}(
   rpc: &solana_rpc_client::rpc_client::RpcClient,
   addresses: &[solana_address::Address],
-) -> Result<Vec<crate::shared::DecodedAccount<{{ account.name | pascalCase }}>>, std::io::Error> {
+) -> Result<Vec<crate::shared::DecodedAccount<{{ account.identifier | pascalCase }}>>, std::io::Error> {
     let accounts = rpc.get_multiple_accounts(addresses)
       .map_err(|e| std::io::Error::other(e.to_string()))?;
-    let mut decoded_accounts: Vec<crate::shared::DecodedAccount<{{ account.name | pascalCase }}>> = Vec::new();
+    let mut decoded_accounts: Vec<crate::shared::DecodedAccount<{{ account.identifier | pascalCase }}>> = Vec::new();
     for i in 0..addresses.len() {
       let address = addresses[i];
       let account = accounts[i].as_ref()
         .ok_or(std::io::Error::other(format!("Account not found: {address}")))?;
-      let data = {{ account.name | pascalCase }}::from_bytes(&account.data)?;
+      let data = {{ account.identifier | pascalCase }}::from_bytes(&account.data)?;
       decoded_accounts.push(crate::shared::DecodedAccount { address, account: account.clone(), data });
     }
     Ok(decoded_accounts)
 }
 
 #[cfg(feature = "fetch")]
-pub fn fetch_maybe_{{ account.name | snakeCase }}(
+pub fn fetch_maybe_{{ account.identifier | snakeCase }}(
   rpc: &solana_rpc_client::rpc_client::RpcClient,
   address: &solana_address::Address,
-) -> Result<crate::shared::MaybeAccount<{{ account.name | pascalCase }}>, std::io::Error> {
-    let accounts = fetch_all_maybe_{{ account.name | snakeCase }}(rpc, &[*address])?;
+) -> Result<crate::shared::MaybeAccount<{{ account.identifier | pascalCase }}>, std::io::Error> {
+    let accounts = fetch_all_maybe_{{ account.identifier | snakeCase }}(rpc, &[*address])?;
     Ok(accounts[0].clone())
 }
 
 #[cfg(feature = "fetch")]
-pub fn fetch_all_maybe_{{ account.name | snakeCase }}(
+pub fn fetch_all_maybe_{{ account.identifier | snakeCase }}(
   rpc: &solana_rpc_client::rpc_client::RpcClient,
   addresses: &[solana_address::Address],
-) -> Result<Vec<crate::shared::MaybeAccount<{{ account.name | pascalCase }}>>, std::io::Error> {
+) -> Result<Vec<crate::shared::MaybeAccount<{{ account.identifier | pascalCase }}>>, std::io::Error> {
     let accounts = rpc.get_multiple_accounts(addresses)
       .map_err(|e| std::io::Error::other(e.to_string()))?;
-    let mut decoded_accounts: Vec<crate::shared::MaybeAccount<{{ account.name | pascalCase }}>> = Vec::new();
+    let mut decoded_accounts: Vec<crate::shared::MaybeAccount<{{ account.identifier | pascalCase }}>> = Vec::new();
     for i in 0..addresses.len() {
       let address = addresses[i];
       if let Some(account) = accounts[i].as_ref() {
-        let data = {{ account.name | pascalCase }}::from_bytes(&account.data)?;
+        let data = {{ account.identifier | pascalCase }}::from_bytes(&account.data)?;
         decoded_accounts.push(crate::shared::MaybeAccount::Exists(crate::shared::DecodedAccount { address, account: account.clone(), data }));
       } else {
         decoded_accounts.push(crate::shared::MaybeAccount::NotFound(address));
@@ -192,33 +192,33 @@ pub fn fetch_all_maybe_{{ account.name | snakeCase }}(
 
 {% if anchorTraits %}
   #[cfg(feature = "anchor")]
-  impl anchor_lang::AccountDeserialize for {{ account.name | pascalCase }} {
+  impl anchor_lang::AccountDeserialize for {{ account.identifier | pascalCase }} {
       fn try_deserialize_unchecked(buf: &mut &[u8]) -> anchor_lang::Result<Self> {
         Ok(Self::deserialize(buf)?)
       }
   }
 
   #[cfg(feature = "anchor")]
-  impl anchor_lang::AccountSerialize for {{ account.name | pascalCase }} {}
+  impl anchor_lang::AccountSerialize for {{ account.identifier | pascalCase }} {}
 
   #[cfg(feature = "anchor")]
-  impl anchor_lang::Owner for {{ account.name | pascalCase }} {
+  impl anchor_lang::Owner for {{ account.identifier | pascalCase }} {
       fn owner() -> anchor_lang::solana_program::pubkey::Pubkey {
         anchor_lang::solana_program::pubkey::Pubkey::from(
-          crate::{{ program.name | snakeCase | upper }}_ID.to_bytes()
+          crate::{{ program.identifier | snakeCase | upper }}_ID.to_bytes()
         )
       }
   }
 
   #[cfg(feature = "anchor-idl-build")]
-  impl anchor_lang::IdlBuild for {{ account.name | pascalCase }} {}
+  impl anchor_lang::IdlBuild for {{ account.identifier | pascalCase }} {}
 
   {#
     This is not used for the IDL generation since default `IdlBuild` impl doesn't include
     the type in the IDL but it stil needs to be added in order to make compilation work.
   #}
   #[cfg(feature = "anchor-idl-build")]
-  impl anchor_lang::Discriminator for {{ account.name | pascalCase }} {
+  impl anchor_lang::Discriminator for {{ account.identifier | pascalCase }} {
     const DISCRIMINATOR: &[u8] = &[0; 8];
   }
 {% endif %}

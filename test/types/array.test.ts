@@ -1,13 +1,13 @@
+import { getFromRenderMap } from '@codama/fragments';
 import {
     arrayTypeNode,
     definedTypeNode,
-    numberTypeNode,
+    integerTypeNode,
     prefixedCountNode,
     publicKeyTypeNode,
     structFieldTypeNode,
     structTypeNode,
 } from '@codama/nodes';
-import { getFromRenderMap } from '@codama/renderers-core';
 import { visit } from '@codama/visitors-core';
 import { test } from 'vitest';
 
@@ -17,8 +17,8 @@ import { codeContains, codeDoesNotContains } from '../_setup';
 test('it exports short vecs', () => {
     // Given an array using a shortU16 prefix.
     const node = definedTypeNode({
-        name: 'myShortVec',
-        type: arrayTypeNode(publicKeyTypeNode(), prefixedCountNode(numberTypeNode('shortU16'))),
+        identifier: 'myShortVec',
+        type: arrayTypeNode(publicKeyTypeNode(), prefixedCountNode(integerTypeNode('shortU16'))),
     });
 
     // When we render the array.
@@ -39,11 +39,11 @@ test('it exports short vecs', () => {
 test('it exports short vecs as struct fields', () => {
     // Given an array using a shortU16 prefix.
     const node = definedTypeNode({
-        name: 'myShortVec',
+        identifier: 'myShortVec',
         type: structTypeNode([
             structFieldTypeNode({
-                name: 'value',
-                type: arrayTypeNode(publicKeyTypeNode(), prefixedCountNode(numberTypeNode('shortU16'))),
+                identifier: 'value',
+                type: arrayTypeNode(publicKeyTypeNode(), prefixedCountNode(integerTypeNode('shortU16'))),
             }),
         ]),
     });

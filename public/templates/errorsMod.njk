@@ -4,13 +4,13 @@
 
 {% for program in programsToExport | sort(false, false, 'name') %}
   {% if program.errors.length > 0 %}
-    pub(crate) mod {{ program.name | snakeCase }};
+    pub(crate) mod {{ program.identifier | snakeCase }};
   {% endif %}
 {% endfor %}
 
 {% for program in programsToExport | sort(false, false, 'name') %}
   {% if program.errors.length > 0 %}
-    pub use self::{{ program.name | snakeCase }}::{{ program.name | pascalCase }}Error;
+    pub use self::{{ program.identifier | snakeCase }}::{{ program.identifier | pascalCase }}Error;
   {% endif %}
 {% endfor %}
 

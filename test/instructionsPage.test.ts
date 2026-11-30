@@ -1,5 +1,5 @@
-import { instructionArgumentNode, instructionNode, programNode, stringTypeNode } from '@codama/nodes';
-import { getFromRenderMap } from '@codama/renderers-core';
+import { getFromRenderMap } from '@codama/fragments';
+import { instructionNode, programNode, stringTypeNode, structFieldTypeNode, structTypeNode } from '@codama/nodes';
 import { visit } from '@codama/visitors-core';
 import { test } from 'vitest';
 
@@ -9,8 +9,8 @@ import { codeContains } from './_setup';
 test('it renders a public instruction data struct', () => {
     // Given the following program with 1 instruction.
     const node = programNode({
-        instructions: [instructionNode({ name: 'mintTokens' })],
-        name: 'splToken',
+        identifier: 'splToken',
+        instructions: [instructionNode({ identifier: 'mintTokens' })],
         publicKey: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
     });
 
@@ -27,18 +27,18 @@ test('it renders a public instruction data struct', () => {
 test('it renders an instruction with a remainder str', () => {
     // Given the following program with 1 instruction.
     const node = programNode({
+        identifier: 'splToken',
         instructions: [
             instructionNode({
-                arguments: [
-                    instructionArgumentNode({
-                        name: 'memo',
+                data: structTypeNode([
+                    structFieldTypeNode({
+                        identifier: 'memo',
                         type: stringTypeNode('utf8'),
                     }),
-                ],
-                name: 'addMemo',
+                ]),
+                identifier: 'addMemo',
             }),
         ],
-        name: 'splToken',
         publicKey: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
     });
 
@@ -55,8 +55,8 @@ test('it renders an instruction with a remainder str', () => {
 test('it renders a default impl for instruction data struct', () => {
     // Given the following program with 1 instruction.
     const node = programNode({
-        instructions: [instructionNode({ name: 'mintTokens' })],
-        name: 'splToken',
+        identifier: 'splToken',
+        instructions: [instructionNode({ identifier: 'mintTokens' })],
         publicKey: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
     });
 

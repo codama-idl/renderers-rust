@@ -1,9 +1,9 @@
 {% if instruction.accounts.length > 0 %}
-  /// `{{ instruction.name | snakeCase }}` CPI accounts.
-  pub struct {{ instruction.name | pascalCase }}CpiAccounts<'a, 'b> {
+  /// `{{ instruction.identifier | snakeCase }}` CPI accounts.
+  pub struct {{ instruction.identifier | pascalCase }}CpiAccounts<'a, 'b> {
     {% for account in instruction.accounts %}
-      {% if account.docs.length > 0 %}
-        {{ macros.docblock(account.docs) }}
+      {% if account.docs | docLines | length > 0 %}
+        {{ macros.docblock(account.docs | docLines) }}
       {% endif %}
 
       {% if account.isSigner === 'either' %}
@@ -13,21 +13,21 @@
       {% endif %}
 
       {% if account.isOptional %}
-        pub {{ account.name | snakeCase }}: Option<{{ type }}>,
+        pub {{ account.identifier | snakeCase }}: Option<{{ type }}>,
       {% else %}
-        pub {{ account.name | snakeCase }}: {{ type }},
+        pub {{ account.identifier | snakeCase }}: {{ type }},
       {% endif %}
     {% endfor %}
   }
 {% endif %}
 
-/// `{{ instruction.name | snakeCase }}` CPI instruction.
-pub struct {{ instruction.name | pascalCase }}Cpi<'a, 'b> {
+/// `{{ instruction.identifier | snakeCase }}` CPI instruction.
+pub struct {{ instruction.identifier | pascalCase }}Cpi<'a, 'b> {
   /// The program to invoke.
   pub __program: &'b solana_account_info::AccountInfo<'a>,
   {% for account in instruction.accounts %}
-    {% if account.docs.length > 0 %}
-      {{ macros.docblock(account.docs) }}
+    {% if account.docs | docLines | length > 0 %}
+      {{ macros.docblock(account.docs | docLines) }}
     {% endif %}
 
     {% if account.isSigner === 'either' %}
@@ -37,31 +37,31 @@ pub struct {{ instruction.name | pascalCase }}Cpi<'a, 'b> {
     {% endif %}
 
     {% if account.isOptional %}
-      pub {{ account.name | snakeCase }}: Option<{{ type }}>,
+      pub {{ account.identifier | snakeCase }}: Option<{{ type }}>,
     {% else %}
-      pub {{ account.name | snakeCase }}: {{ type }},
+      pub {{ account.identifier | snakeCase }}: {{ type }},
     {% endif %}
   {% endfor %}
   {% if hasArgs %}
     /// The arguments for the instruction.
-    pub __args: {{ instruction.name | pascalCase }}InstructionArgs,
+    pub __args: {{ instruction.identifier | pascalCase }}InstructionArgs,
   {% endif %}
 }
 
-impl<'a, 'b> {{ instruction.name | pascalCase }}Cpi<'a, 'b> {
+impl<'a, 'b> {{ instruction.identifier | pascalCase }}Cpi<'a, 'b> {
   pub fn new(
     program: &'b solana_account_info::AccountInfo<'a>,
     {% if instruction.accounts.length > 0 %}
-      accounts: {{ instruction.name | pascalCase }}CpiAccounts<'a, 'b>,
+      accounts: {{ instruction.identifier | pascalCase }}CpiAccounts<'a, 'b>,
     {% endif %}
     {% if hasArgs %}
-      args: {{ instruction.name | pascalCase }}InstructionArgs,
+      args: {{ instruction.identifier | pascalCase }}InstructionArgs,
     {% endif %}
   ) -> Self {
     Self {
       __program: program,
       {% for account in instruction.accounts %}
-        {{ account.name | snakeCase }}: accounts.{{ account.name | snakeCase }},
+        {{ account.identifier | snakeCase }}: accounts.{{ account.identifier | snakeCase }},
       {% endfor %}
       {% if hasArgs %}
         __args: args,
@@ -92,53 +92,53 @@ impl<'a, 'b> {{ instruction.name | pascalCase }}Cpi<'a, 'b> {
     {% for account in instruction.accounts %}
       {% if account.isSigner === 'either' %}
         {% if account.isOptional and instruction.optionalAccountStrategy === 'programId' %}
-          if let Some(({{ account.name | snakeCase }}, signer)) = self.{{ account.name | snakeCase }} {
+          if let Some(({{ account.identifier | snakeCase }}, signer)) = self.{{ account.identifier | snakeCase }} {
             accounts.push(solana_instruction::AccountMeta::{{ 'new' if account.isWritable else 'new_readonly' }}(
-              *{{ account.name | snakeCase }}.key,
+              *{{ account.identifier | snakeCase }}.key,
               signer,
             ));
           } else {
             accounts.push(solana_instruction::AccountMeta::new_readonly(
-              crate::{{ program.name | snakeCase | upper }}_ID,
+              crate::{{ program.identifier | snakeCase | upper }}_ID,
               false,
             ));
           }
         {% elif account.isOptional %}
-          if let Some(({{ account.name | snakeCase }}, signer)) = self.{{ account.name | snakeCase }} {
+          if let Some(({{ account.identifier | snakeCase }}, signer)) = self.{{ account.identifier | snakeCase }} {
             accounts.push(solana_instruction::AccountMeta::{{ 'new' if account.isWritable else 'new_readonly' }}(
-              *{{ account.name | snakeCase }}.key,
+              *{{ account.identifier | snakeCase }}.key,
               signer,
             ));
           }
         {% else %}
           accounts.push(solana_instruction::AccountMeta::{{ 'new' if account.isWritable else 'new_readonly' }}(
-            *self.{{ account.name | snakeCase }}.0.key,
-            self.{{ account.name | snakeCase }}.1,
+            *self.{{ account.identifier | snakeCase }}.0.key,
+            self.{{ account.identifier | snakeCase }}.1,
           ));
         {% endif %}
       {% else %}
         {% if account.isOptional and instruction.optionalAccountStrategy === 'programId' %}
-          if let Some({{ account.name | snakeCase }}) = self.{{ account.name | snakeCase }} {
+          if let Some({{ account.identifier | snakeCase }}) = self.{{ account.identifier | snakeCase }} {
             accounts.push(solana_instruction::AccountMeta::{{ 'new' if account.isWritable else 'new_readonly' }}(
-              *{{ account.name | snakeCase }}.key,
+              *{{ account.identifier | snakeCase }}.key,
               {{ 'true' if account.isSigner else 'false' }},
             ));
           } else {
             accounts.push(solana_instruction::AccountMeta::new_readonly(
-              crate::{{ program.name | snakeCase | upper }}_ID,
+              crate::{{ program.identifier | snakeCase | upper }}_ID,
               false,
             ));
           }
         {% elif account.isOptional %}
-          if let Some({{ account.name | snakeCase }}) = self.{{ account.name | snakeCase }} {
+          if let Some({{ account.identifier | snakeCase }}) = self.{{ account.identifier | snakeCase }} {
             accounts.push(solana_instruction::AccountMeta::{{ 'new' if account.isWritable else 'new_readonly' }}(
-              *{{ account.name | snakeCase }}.key,
+              *{{ account.identifier | snakeCase }}.key,
               {{ 'true' if account.isSigner else 'false' }},
             ));
           }
         {% else %}
           accounts.push(solana_instruction::AccountMeta::{{ 'new' if account.isWritable else 'new_readonly' }}(
-            *self.{{ account.name | snakeCase }}.key,
+            *self.{{ account.identifier | snakeCase }}.key,
             {{ 'true' if account.isSigner else 'false' }}
           ));
         {% endif %}
@@ -151,14 +151,14 @@ impl<'a, 'b> {{ instruction.name | pascalCase }}Cpi<'a, 'b> {
           is_signer: remaining_account.2,
       })
     });
-    let {{ 'mut ' if hasArgs }}data = {{ instruction.name | pascalCase }}InstructionData::new().try_to_vec().unwrap();
+    let {{ 'mut ' if hasArgs }}data = {{ instruction.identifier | pascalCase }}InstructionData::new().try_to_vec().unwrap();
     {% if hasArgs %}
       let mut args = self.__args.try_to_vec().unwrap();
       data.append(&mut args);
     {% endif %}
 
     let instruction = solana_instruction::Instruction {
-      program_id: crate::{{ program.name | snakeCase | upper }}_ID,
+      program_id: crate::{{ program.identifier | snakeCase | upper }}_ID,
       accounts,
       data,
     };
@@ -166,11 +166,11 @@ impl<'a, 'b> {{ instruction.name | pascalCase }}Cpi<'a, 'b> {
     account_infos.push(self.__program.clone());
     {% for account in instruction.accounts %}
       {% if account.isOptional %}
-        if let Some({{ account.name | snakeCase }}) = self.{{ account.name | snakeCase }} {
-          account_infos.push({{ account.name | snakeCase }}{{ '.0' if account.isSigner === 'either' }}.clone());
+        if let Some({{ account.identifier | snakeCase }}) = self.{{ account.identifier | snakeCase }} {
+          account_infos.push({{ account.identifier | snakeCase }}{{ '.0' if account.isSigner === 'either' }}.clone());
         }
       {% else %}
-        account_infos.push(self.{{ account.name | snakeCase }}{{ '.0' if account.isSigner === 'either' }}.clone());
+        account_infos.push(self.{{ account.identifier | snakeCase }}{{ '.0' if account.isSigner === 'either' }}.clone());
       {% endif %}
     {% endfor %}
     remaining_accounts.iter().for_each(|remaining_account| account_infos.push(remaining_account.0.clone()));

@@ -1,4 +1,4 @@
-/// Instruction builder for `{{ instruction.name | pascalCase }}`.
+/// Instruction builder for `{{ instruction.identifier | pascalCase }}`.
 ///
 /// ### Accounts:
 ///
@@ -13,27 +13,27 @@
   {% if account.isOptional or account.defaultValue.kind === 'publicKeyValueNode' %}
     {% set modifiers = modifiers + ', optional' if modifiers.length > 0 else 'optional' %}
   {% endif %}
-  {{ '///   ' + loop.index0 + '. `[' + modifiers + ']` ' + account.name | snakeCase }}
+  {{ '///   ' + loop.index0 + '. `[' + modifiers + ']` ' + account.identifier | snakeCase }}
   {{- " (default to `" + account.defaultValue.publicKey + "`)" if account.defaultValue.kind === 'publicKeyValueNode' }}
 {% endfor %}
 #[derive(Clone, Debug, Default)]
-pub struct {{ instruction.name | pascalCase }}Builder {
+pub struct {{ instruction.identifier | pascalCase }}Builder {
   {% for account in instruction.accounts %}
     {% if account.isSigner === 'either' %}
-      {{ account.name | snakeCase }}: Option<(solana_address::Address, bool)>,
+      {{ account.identifier | snakeCase }}: Option<(solana_address::Address, bool)>,
     {% else %}
-      {{ account.name | snakeCase }}: Option<solana_address::Address>,
+      {{ account.identifier | snakeCase }}: Option<solana_address::Address>,
     {% endif %}
   {% endfor %}
   {% for arg in instructionArgs %}
     {% if not arg.default %}
-      {{ arg.name | snakeCase }}: {{ arg.type if arg.innerOptionType else 'Option<' + arg.type + '>' }},
+      {{ arg.identifier | snakeCase }}: {{ arg.type if arg.innerOptionType else 'Option<' + arg.type + '>' }},
     {% endif %}
   {% endfor %}
   __remaining_accounts: Vec<solana_instruction::AccountMeta>,
 }
 
-impl {{ instruction.name | pascalCase }}Builder {
+impl {{ instruction.identifier | pascalCase }}Builder {
   pub fn new() -> Self {
     Self::default()
   }
@@ -43,24 +43,24 @@ impl {{ instruction.name | pascalCase }}Builder {
     {% else %}
       {{ "/// `[optional account, default to '" + account.defaultValue.publicKey + "']`\n" if account.defaultValue.kind === 'publicKeyValueNode' -}}
     {% endif %}
-    {{- macros.docblock(account.docs) -}}
+    {{- macros.docblock(account.docs | docLines) -}}
     #[inline(always)]
-    pub fn {{ account.name | snakeCase }}(&mut self, {{ account.name | snakeCase }}: {{ 'Option<solana_address::Address>' if account.isOptional else 'solana_address::Address' }}{{ ', as_signer: bool' if account.isSigner === 'either' }}) -> &mut Self {
+    pub fn {{ account.identifier | snakeCase }}(&mut self, {{ account.identifier | snakeCase }}: {{ 'Option<solana_address::Address>' if account.isOptional else 'solana_address::Address' }}{{ ', as_signer: bool' if account.isSigner === 'either' }}) -> &mut Self {
       {% if account.isOptional %}
         {% if account.isSigner === 'either' %}
-          if let Some({{ account.name | snakeCase }}) = {{ account.name | snakeCase }} {
-            self.{{ account.name | snakeCase }} = Some(({{ account.name | snakeCase }}, as_signer));
+          if let Some({{ account.identifier | snakeCase }}) = {{ account.identifier | snakeCase }} {
+            self.{{ account.identifier | snakeCase }} = Some(({{ account.identifier | snakeCase }}, as_signer));
           } else {
-            self.{{ account.name | snakeCase }} = None;
+            self.{{ account.identifier | snakeCase }} = None;
           }
         {% else %}
-          self.{{ account.name | snakeCase }} = {{ account.name | snakeCase }};
+          self.{{ account.identifier | snakeCase }} = {{ account.identifier | snakeCase }};
         {% endif %}
       {% else %}
         {% if account.isSigner === 'either' %}
-          self.{{ account.name | snakeCase }} = Some(({{ account.name | snakeCase }}, as_signer));
+          self.{{ account.identifier | snakeCase }} = Some(({{ account.identifier | snakeCase }}, as_signer));
         {% else %}
-          self.{{ account.name | snakeCase }} = Some({{ account.name | snakeCase }});
+          self.{{ account.identifier | snakeCase }} = Some({{ account.identifier | snakeCase }});
         {% endif %}
       {% endif %}
       self
@@ -70,10 +70,10 @@ impl {{ instruction.name | pascalCase }}Builder {
     {% if not arg.default %}
       {{ '/// `[optional argument]`\n' if arg.innerOptionType }}
       {{- "/// `[optional argument, defaults to '" + arg.value + "']`\n" if not arg.innerOptionType and arg.value -}}
-      {{- macros.docblock(arg.docs) -}}
+      {{- macros.docblock(arg.docs | docLines) -}}
       #[inline(always)]
-      pub fn {{ arg.name | snakeCase }}(&mut self, {{ arg.name | snakeCase }}: {{ arg.innerOptionType or arg.type }}) -> &mut Self {
-        self.{{ arg.name | snakeCase }} = Some({{ arg.name | snakeCase }});
+      pub fn {{ arg.identifier | snakeCase }}(&mut self, {{ arg.identifier | snakeCase }}: {{ arg.innerOptionType or arg.type }}) -> &mut Self {
+        self.{{ arg.identifier | snakeCase }} = Some({{ arg.identifier | snakeCase }});
         self
       }
     {% endif %}
@@ -92,31 +92,31 @@ impl {{ instruction.name | pascalCase }}Builder {
   }
   #[allow(clippy::clone_on_copy)]
   pub fn instruction(&self) -> solana_instruction::Instruction {
-    let accounts = {{ instruction.name | pascalCase }} {
+    let accounts = {{ instruction.identifier | pascalCase }} {
         {% for account in instruction.accounts %}
           {% if account.isOptional %}
-            {{ account.name | snakeCase }}: self.{{ account.name | snakeCase }},
+            {{ account.identifier | snakeCase }}: self.{{ account.identifier | snakeCase }},
           {% elif account.defaultValue.kind === 'programId' %}
-            {{ account.name | snakeCase }}: self.{{ account.name | snakeCase }}, {# Program ID set on the instruction creation. #}
+            {{ account.identifier | snakeCase }}: self.{{ account.identifier | snakeCase }}, {# Program ID set on the instruction creation. #}
           {% elif account.defaultValue.kind === 'publicKeyValueNode' %}
-            {{ account.name | snakeCase }}: self.{{ account.name | snakeCase }}.unwrap_or(solana_address::address!("{{ account.defaultValue.publicKey }}")),
+            {{ account.identifier | snakeCase }}: self.{{ account.identifier | snakeCase }}.unwrap_or(solana_address::address!("{{ account.defaultValue.publicKey }}")),
           {% else %}
-            {{ account.name | snakeCase }}: self.{{ account.name | snakeCase }}.expect("{{ account.name | snakeCase }} is not set"),
+            {{ account.identifier | snakeCase }}: self.{{ account.identifier | snakeCase }}.expect("{{ account.identifier | snakeCase }} is not set"),
           {% endif %}
         {% endfor %}
     };
     {% if hasArgs %}
-      let args = {{ instruction.name | pascalCase }}InstructionArgs {
+      let args = {{ instruction.identifier | pascalCase }}InstructionArgs {
         {% for arg in instructionArgs %}
           {% if not arg.default %}
             {% if arg.optional %}
               {% if arg.innerOptionType %}
-                {{ arg.name | snakeCase }}: self.{{ arg.name | snakeCase }}.clone(),
+                {{ arg.identifier | snakeCase }}: self.{{ arg.identifier | snakeCase }}.clone(),
               {% else %}
-                {{ arg.name | snakeCase }}: self.{{ arg.name | snakeCase }}.clone(){{ '.unwrap_or(' + arg.value + ')' if arg.value else '.expect(\"' + arg.name | snakeCase + ' is not set\")' }},
+                {{ arg.identifier | snakeCase }}: self.{{ arg.identifier | snakeCase }}.clone(){{ '.unwrap_or(' + arg.value + ')' if arg.value else '.expect(\"' + arg.identifier | snakeCase + ' is not set\")' }},
               {% endif %}
             {% else %}
-              {{ arg.name | snakeCase }}: self.{{ arg.name | snakeCase }}.clone(){{ '.expect(\"' + arg.name | snakeCase + ' is not set\")' if not arg.innerOptionType }},
+              {{ arg.identifier | snakeCase }}: self.{{ arg.identifier | snakeCase }}.clone(){{ '.expect(\"' + arg.identifier | snakeCase + ' is not set\")' if not arg.innerOptionType }},
             {% endif %}
           {% endif %}
         {% endfor %}

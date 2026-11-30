@@ -4,7 +4,7 @@ const path = require('node:path');
 const process = require('node:process');
 
 const { rootNodeFromAnchor } = require('@codama/nodes-from-anchor');
-const { readJson } = require('@codama/renderers-core');
+const { readJson } = require('@codama/fragments');
 const { visit } = require('@codama/visitors-core');
 
 const { renderVisitor } = require('../dist/index.node.cjs');

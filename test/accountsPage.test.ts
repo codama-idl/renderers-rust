@@ -1,19 +1,19 @@
+import { getFromRenderMap } from '@codama/fragments';
 import {
     accountNode,
     bytesTypeNode,
-    camelCase,
     constantPdaSeedNode,
     constantPdaSeedNodeFromString,
-    fixedSizeTypeNode,
-    numberTypeNode,
-    numberValueNode,
+    fieldDiscriminatorNode,
+    fixedSizeTransformNode,
+    integerTypeNode,
+    integerValueNode,
     pdaLinkNode,
     pdaNode,
     programNode,
     publicKeyTypeNode,
     variablePdaSeedNode,
 } from '@codama/nodes';
-import { getFromRenderMap } from '@codama/renderers-core';
 import { visit } from '@codama/visitors-core';
 import { test } from 'vitest';
 
@@ -25,16 +25,18 @@ test('it renders a byte array seed used on an account', () => {
     const node = programNode({
         accounts: [
             accountNode({
-                name: 'testAccount',
+                identifier: 'testAccount',
                 pda: pdaLinkNode('testPda'),
             }),
         ],
-        name: 'splToken',
+        identifier: 'splToken',
         pdas: [
             // Byte array seeds.
             pdaNode({
-                name: 'testPda',
-                seeds: [variablePdaSeedNode('byteArraySeed', fixedSizeTypeNode(bytesTypeNode(), 32))],
+                identifier: 'testPda',
+                seeds: [
+                    variablePdaSeedNode('byteArraySeed', bytesTypeNode({ transforms: [fixedSizeTransformNode(32)] })),
+                ],
             }),
         ],
         publicKey: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
@@ -56,16 +58,16 @@ test('it renders a numeric seed as little-endian bytes', () => {
     const node = programNode({
         accounts: [
             accountNode({
-                name: 'testAccount',
+                identifier: 'testAccount',
                 pda: pdaLinkNode('testPda'),
             }),
         ],
-        name: 'splToken',
+        identifier: 'splToken',
         pdas: [
             // Numeric (u64) seed.
             pdaNode({
-                name: 'testPda',
-                seeds: [variablePdaSeedNode('nonce', numberTypeNode('u64'))],
+                identifier: 'testPda',
+                seeds: [variablePdaSeedNode('nonce', integerTypeNode('u64'))],
             }),
         ],
         publicKey: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
@@ -91,14 +93,14 @@ test('it renders an empty array of seeds for seedless PDAs', () => {
         accounts: [
             accountNode({
                 discriminators: [],
-                name: 'testAccount',
+                identifier: 'testAccount',
                 pda: pdaLinkNode('testPda'),
             }),
         ],
-        name: 'splToken',
+        identifier: 'splToken',
         pdas: [
             // Empty array seeds.
-            pdaNode({ name: 'testPda', seeds: [] }),
+            pdaNode({ identifier: 'testPda', seeds: [] }),
         ],
         publicKey: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
     });
@@ -114,15 +116,15 @@ test('it renders an empty array of seeds for seedless PDAs', () => {
 test('it renders constant PDA seeds as prefix consts', () => {
     // Given the following PDA node attached to an account.
     const node = programNode({
-        accounts: [accountNode({ discriminators: [], name: 'testAccount', pda: pdaLinkNode('testPda') })],
-        name: 'myProgram',
+        accounts: [accountNode({ discriminators: [], identifier: 'testAccount', pda: pdaLinkNode('testPda') })],
+        identifier: 'myProgram',
         pdas: [
             pdaNode({
-                name: 'testPda',
+                identifier: 'testPda',
                 seeds: [
                     constantPdaSeedNodeFromString('utf8', 'myPrefix'),
                     variablePdaSeedNode('myAccount', publicKeyTypeNode()),
-                    constantPdaSeedNode(numberTypeNode('u64'), numberValueNode(42)),
+                    constantPdaSeedNode(integerTypeNode('u64'), integerValueNode('42')),
                 ],
             }),
         ],
@@ -146,18 +148,12 @@ test('it renders anchor traits impl', () => {
     const node = programNode({
         accounts: [
             accountNode({
-                discriminators: [
-                    {
-                        kind: 'fieldDiscriminatorNode',
-                        name: camelCase('discriminator'),
-                        offset: 0,
-                    },
-                ],
-                name: 'testAccount',
+                discriminators: [fieldDiscriminatorNode('discriminator')],
+                identifier: 'testAccount',
                 pda: pdaLinkNode('testPda'),
             }),
         ],
-        name: 'myProgram',
+        identifier: 'myProgram',
         publicKey: '1111',
     });
 
@@ -178,18 +174,12 @@ test('it renders fetch functions', () => {
     const node = programNode({
         accounts: [
             accountNode({
-                discriminators: [
-                    {
-                        kind: 'fieldDiscriminatorNode',
-                        name: camelCase('discriminator'),
-                        offset: 0,
-                    },
-                ],
-                name: 'testAccount',
+                discriminators: [fieldDiscriminatorNode('discriminator')],
+                identifier: 'testAccount',
                 pda: pdaLinkNode('testPda'),
             }),
         ],
-        name: 'myProgram',
+        identifier: 'myProgram',
         publicKey: '1111',
     });
 
@@ -210,18 +200,12 @@ test('it renders account without anchor traits', () => {
     const node = programNode({
         accounts: [
             accountNode({
-                discriminators: [
-                    {
-                        kind: 'fieldDiscriminatorNode',
-                        name: camelCase('discriminator'),
-                        offset: 0,
-                    },
-                ],
-                name: 'testAccount',
+                discriminators: [fieldDiscriminatorNode('discriminator')],
+                identifier: 'testAccount',
                 pda: pdaLinkNode('testPda'),
             }),
         ],
-        name: 'myProgram',
+        identifier: 'myProgram',
         publicKey: '1111',
     });
 

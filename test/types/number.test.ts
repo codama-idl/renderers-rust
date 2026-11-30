@@ -1,5 +1,5 @@
-import { definedTypeNode, numberTypeNode, structFieldTypeNode, structTypeNode } from '@codama/nodes';
-import { getFromRenderMap } from '@codama/renderers-core';
+import { getFromRenderMap } from '@codama/fragments';
+import { definedTypeNode, integerTypeNode, structFieldTypeNode, structTypeNode } from '@codama/nodes';
 import { visit } from '@codama/visitors-core';
 import { test } from 'vitest';
 
@@ -9,8 +9,8 @@ import { codeContains, codeDoesNotContains } from '../_setup';
 test('it exports short u16 numbers', () => {
     // Given a shortU16 number.
     const node = definedTypeNode({
-        name: 'myShortU16',
-        type: numberTypeNode('shortU16'),
+        identifier: 'myShortU16',
+        type: integerTypeNode('shortU16'),
     });
 
     // When we render the number.
@@ -30,8 +30,8 @@ test('it exports short u16 numbers', () => {
 test('it exports short u16 numbers as struct fields', () => {
     // Given a shortU16 number.
     const node = definedTypeNode({
-        name: 'myShortU16',
-        type: structTypeNode([structFieldTypeNode({ name: 'value', type: numberTypeNode('shortU16') })]),
+        identifier: 'myShortU16',
+        type: structTypeNode([structFieldTypeNode({ identifier: 'value', type: integerTypeNode('shortU16') })]),
     });
 
     // When we render the number.

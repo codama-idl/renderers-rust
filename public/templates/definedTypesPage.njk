@@ -5,7 +5,7 @@
 
 {{ imports }}
 
-{{ macros.docblock(definedType.docs) }}
+{{ macros.docblock(definedType.docs | docLines) }}
 {{- typeManifest.type }}
 
 {% for nestedStruct in typeManifest.nestedStructs %}

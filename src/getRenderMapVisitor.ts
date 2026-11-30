@@ -1,22 +1,29 @@
-import { logWarn } from '@codama/errors';
 import {
+    CODAMA_ERROR__RENDERERS__UNSUPPORTED_NODE,
+    CODAMA_ERROR__VERSION_MISMATCH,
+    CodamaError,
+    logWarn,
+} from '@codama/errors';
+import { addToRenderMap, createRenderMap, mergeRenderMaps } from '@codama/fragments';
+import { camelCase, pascalCase, snakeCase } from '@codama/fragments/casing';
+import {
+    CODAMA_VERSION,
     getAllAccounts,
     getAllDefinedTypes,
     getAllInstructionsWithSubs,
     getAllPrograms,
+    getCodamaVersionMajor,
     InstructionNode,
     isNode,
     isNodeFilter,
-    pascalCase,
     ProgramNode,
-    resolveNestedTypeNode,
-    snakeCase,
-    structTypeNodeFromInstructionArgumentNodes,
-    VALUE_NODES,
+    StructFieldTypeNode,
+    structTypeNode,
+    VALUE_NODE_KINDS,
 } from '@codama/nodes';
-import { addToRenderMap, createRenderMap, mergeRenderMaps } from '@codama/renderers-core';
 import {
     extendVisitor,
+    interceptFirstVisitVisitor,
     LinkableDictionary,
     NodeStack,
     pipe,
@@ -76,12 +83,12 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
                     const typeManifest = visit(node, typeManifestVisitor);
 
                     // Discriminator constants.
-                    const fields = resolveNestedTypeNode(node.data).fields ?? [];
+                    const fields = isNode(node.data, 'structTypeNode') ? (node.data.fields ?? []) : [];
                     const discriminatorConstants = getDiscriminatorConstants({
                         discriminatorNodes: node.discriminators ?? [],
                         fields,
                         getImportFrom,
-                        prefix: node.name,
+                        prefix: node.identifier,
                         typeManifestVisitor,
                     });
 
@@ -93,8 +100,7 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
                         if (isNode(seed, 'variablePdaSeedNode')) {
                             const seedManifest = visit(seed.type, typeManifestVisitor);
                             seedsImports.mergeWith(seedManifest.imports);
-                            const resolvedType = resolveNestedTypeNode(seed.type);
-                            return { ...seed, resolvedType, typeManifest: seedManifest };
+                            return { ...seed, resolvedType: seed.type, typeManifest: seedManifest };
                         }
                         if (isNode(seed.value, 'programIdValueNode')) {
                             return seed;
@@ -102,8 +108,7 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
                         const seedManifest = visit(seed.type, typeManifestVisitor);
                         const valueManifest = renderValueNode(seed.value, getImportFrom, true);
                         seedsImports.mergeWith(valueManifest.imports);
-                        const resolvedType = resolveNestedTypeNode(seed.type);
-                        return { ...seed, resolvedType, typeManifest: seedManifest, valueManifest };
+                        return { ...seed, resolvedType: seed.type, typeManifest: seedManifest, valueManifest };
                     });
                     const hasVariableSeeds = pdaSeeds.filter(isNodeFilter('variablePdaSeedNode')).length > 0;
                     const constantSeeds = seeds
@@ -113,9 +118,9 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
                     const imports = typeManifest.imports
                         .mergeWith(...(hasVariableSeeds ? [seedsImports] : []))
                         .mergeWith(discriminatorConstants.imports)
-                        .remove(`generatedAccounts::${pascalCase(node.name)}`);
+                        .remove(`generatedAccounts::${pascalCase(node.identifier)}`);
 
-                    return createRenderMap(`accounts/${snakeCase(node.name)}.rs`, {
+                    return createRenderMap(`accounts/${snakeCase(node.identifier)}.rs`, {
                         content: render('accountsPage.njk', {
                             account: node,
                             anchorTraits,
@@ -136,9 +141,9 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
                     const typeManifest = visit(node, typeManifestVisitor);
                     const imports = new ImportMap()
                         .mergeWithManifest(typeManifest)
-                        .remove(`generatedTypes::${pascalCase(node.name)}`);
+                        .remove(`generatedTypes::${pascalCase(node.identifier)}`);
 
-                    return createRenderMap(`types/${snakeCase(node.name)}.rs`, {
+                    return createRenderMap(`types/${snakeCase(node.identifier)}.rs`, {
                         content: render('definedTypesPage.njk', {
                             definedType: node,
                             imports: imports.toString(dependencyMap),
@@ -151,12 +156,13 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
                 visitInstruction(node) {
                     // Imports.
                     const imports = new ImportMap();
+                    const dataFields = getInstructionDataFields(node);
 
                     // canMergeAccountsAndArgs
                     const accountsAndArgsConflicts = getConflictsForInstructionAccountsAndArgs(node);
                     if (accountsAndArgsConflicts.length > 0) {
                         logWarn(
-                            `[Rust] Accounts and args of instruction [${node.name}] have the following ` +
+                            `[Rust] Accounts and args of instruction [${node.identifier}] have the following ` +
                                 `conflicting attributes [${accountsAndArgsConflicts.join(', ')}]. ` +
                                 `Thus, the conflicting arguments will be suffixed with "_arg". ` +
                                 'You may want to rename the conflicting attributes.',
@@ -166,17 +172,17 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
                     // Discriminator constants.
                     const discriminatorConstants = getDiscriminatorConstants({
                         discriminatorNodes: node.discriminators ?? [],
-                        fields: node.arguments ?? [],
+                        fields: dataFields,
                         getImportFrom,
-                        prefix: node.name,
+                        prefix: node.identifier,
                         typeManifestVisitor,
                     });
 
                     // Instruction args.
                     const instructionArgs: {
                         default: boolean;
+                        identifier: string;
                         innerOptionType: string | null;
-                        name: string;
                         optional: boolean;
                         type: string;
                         value: string | null;
@@ -184,12 +190,12 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
                     let hasArgs = false;
                     let hasOptional = false;
 
-                    (node.arguments ?? []).forEach(argument => {
+                    dataFields.forEach(argument => {
                         const argumentVisitor = getTypeManifestVisitor({
                             getImportFrom,
                             getTraitsFromNode,
                             nestedStruct: true,
-                            parentName: `${pascalCase(node.name)}InstructionData`,
+                            parentName: `${pascalCase(node.identifier)}InstructionData`,
                         });
                         const manifest = visit(argument.type, argumentVisitor);
                         imports.mergeWith(manifest.imports);
@@ -197,7 +203,8 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
                             ? manifest.type.slice('Option<'.length, -1)
                             : null;
 
-                        const hasDefaultValue = !!argument.defaultValue && isNode(argument.defaultValue, VALUE_NODES);
+                        const hasDefaultValue =
+                            !!argument.defaultValue && isNode(argument.defaultValue, VALUE_NODE_KINDS);
                         let renderValue: string | null = null;
                         if (hasDefaultValue) {
                             const { imports: argImports, render: value } = renderValueNode(
@@ -211,25 +218,25 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
                         hasArgs = hasArgs || argument.defaultValueStrategy !== 'omitted';
                         hasOptional = hasOptional || (hasDefaultValue && argument.defaultValueStrategy !== 'omitted');
 
-                        const name = accountsAndArgsConflicts.includes(argument.name)
-                            ? `${argument.name}_arg`
-                            : argument.name;
+                        const identifier = accountsAndArgsConflicts.includes(camelCase(argument.identifier))
+                            ? `${argument.identifier}_arg`
+                            : argument.identifier;
 
                         instructionArgs.push({
                             default: hasDefaultValue && argument.defaultValueStrategy === 'omitted',
+                            identifier,
                             innerOptionType,
-                            name,
                             optional: hasDefaultValue && argument.defaultValueStrategy !== 'omitted',
                             type: manifest.type,
                             value: renderValue,
                         });
                     });
 
-                    const struct = structTypeNodeFromInstructionArgumentNodes(node.arguments ?? []);
+                    const struct = structTypeNode(dataFields);
                     const structVisitor = getTypeManifestVisitor({
                         getImportFrom,
                         getTraitsFromNode,
-                        parentName: `${pascalCase(node.name)}InstructionData`,
+                        parentName: `${pascalCase(node.identifier)}InstructionData`,
                     });
                     const typeManifest = visit(struct, structVisitor);
 
@@ -237,16 +244,17 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
                     imports
                         .mergeWith(dataTraits.imports)
                         .mergeWith(discriminatorConstants.imports)
-                        .remove(`generatedInstructions::${pascalCase(node.name)}`);
+                        .remove(`generatedInstructions::${pascalCase(node.identifier)}`);
 
-                    return createRenderMap(`instructions/${snakeCase(node.name)}.rs`, {
+                    return createRenderMap(`instructions/${snakeCase(node.identifier)}.rs`, {
                         content: render('instructionsPage.njk', {
                             dataTraits: dataTraits.render,
                             discriminatorConstants: discriminatorConstants.render,
                             hasArgs,
                             hasOptional,
                             imports: imports.toString(dependencyMap),
-                            instruction: node,
+                            // Accounts are optional in v2 whereas the templates count them.
+                            instruction: { ...node, accounts: node.accounts ?? [] },
                             instructionArgs,
                             program,
                             typeManifest,
@@ -267,7 +275,7 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
 
                     // Errors.
                     if ((node.errors ?? []).length > 0) {
-                        renders = addToRenderMap(renders, `errors/${snakeCase(node.name)}.rs`, {
+                        renders = addToRenderMap(renders, `errors/${snakeCase(node.identifier)}.rs`, {
                             content: render('errorsPage.njk', {
                                 errors: node.errors ?? [],
                                 imports: new ImportMap().toString(dependencyMap),
@@ -337,13 +345,38 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
             }),
         v => recordNodeStackVisitor(v, stack),
         v => recordLinkablesOnFirstVisitVisitor(v, linkables),
+        // Trees of another major version of the Codama standard have other node kinds and attributes,
+        // so they are rejected before rendering anything.
+        v =>
+            interceptFirstVisitVisitor(v, (node, next) => {
+                if (
+                    isNode(node, 'rootNode') &&
+                    getCodamaVersionMajor(node.version) !== getCodamaVersionMajor(CODAMA_VERSION)
+                ) {
+                    throw new CodamaError(CODAMA_ERROR__VERSION_MISMATCH, {
+                        codamaVersion: CODAMA_VERSION,
+                        rootVersion: node.version,
+                    });
+                }
+                return next(node);
+            }),
     );
+}
+
+/**
+ * The fields of the instruction data, which is either absent or a struct.
+ * Instruction data linking to a defined type is not supported.
+ */
+function getInstructionDataFields(instruction: InstructionNode): StructFieldTypeNode[] {
+    if (!instruction.data) return [];
+    if (isNode(instruction.data, 'structTypeNode')) return instruction.data.fields ?? [];
+    throw new CodamaError(CODAMA_ERROR__RENDERERS__UNSUPPORTED_NODE, { path: [instruction, instruction.data] });
 }
 
 function getConflictsForInstructionAccountsAndArgs(instruction: InstructionNode): string[] {
     const allNames = [
-        ...(instruction.accounts ?? []).map(account => account.name),
-        ...(instruction.arguments ?? []).map(argument => argument.name),
+        ...(instruction.accounts ?? []).map(account => camelCase(account.identifier)),
+        ...getInstructionDataFields(instruction).map(argument => camelCase(argument.identifier)),
     ];
     const duplicates = allNames.filter((e, i, a) => a.indexOf(e) !== i);
     return [...new Set(duplicates)];

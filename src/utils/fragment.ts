@@ -1,4 +1,4 @@
-import { BaseFragment } from '@codama/renderers-core';
+import { BaseFragment } from '@codama/fragments';
 
 import { ImportMap } from '../ImportMap';
 
