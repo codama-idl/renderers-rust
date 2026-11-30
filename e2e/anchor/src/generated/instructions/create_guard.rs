@@ -16,21 +16,21 @@ pub const CREATE_GUARD_DISCRIMINATOR: [u8; 8] = [251, 254, 17, 198, 219, 218, 15
 /// Accounts.
 #[derive(Debug)]
 pub struct CreateGuard {
-    pub guard: solana_pubkey::Pubkey,
+    pub guard: solana_address::Address,
 
-    pub mint: solana_pubkey::Pubkey,
+    pub mint: solana_address::Address,
 
-    pub mint_token_account: solana_pubkey::Pubkey,
+    pub mint_token_account: solana_address::Address,
 
-    pub guard_authority: solana_pubkey::Pubkey,
+    pub guard_authority: solana_address::Address,
 
-    pub payer: solana_pubkey::Pubkey,
+    pub payer: solana_address::Address,
 
-    pub associated_token_program: solana_pubkey::Pubkey,
+    pub associated_token_program: solana_address::Address,
 
-    pub token_program: solana_pubkey::Pubkey,
+    pub token_program: solana_address::Address,
 
-    pub system_program: solana_pubkey::Pubkey,
+    pub system_program: solana_address::Address,
 }
 
 impl CreateGuard {
@@ -82,7 +82,6 @@ impl CreateGuard {
 }
 
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, Eq, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct CreateGuardInstructionData {
     discriminator: [u8; 8],
 }
@@ -106,7 +105,6 @@ impl Default for CreateGuardInstructionData {
 }
 
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, Eq, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct CreateGuardInstructionArgs {
     pub name: String,
     pub symbol: String,
@@ -136,14 +134,14 @@ impl CreateGuardInstructionArgs {
 ///   7. `[optional]` system_program (default to `11111111111111111111111111111111`)
 #[derive(Clone, Debug, Default)]
 pub struct CreateGuardBuilder {
-    guard: Option<solana_pubkey::Pubkey>,
-    mint: Option<solana_pubkey::Pubkey>,
-    mint_token_account: Option<solana_pubkey::Pubkey>,
-    guard_authority: Option<solana_pubkey::Pubkey>,
-    payer: Option<solana_pubkey::Pubkey>,
-    associated_token_program: Option<solana_pubkey::Pubkey>,
-    token_program: Option<solana_pubkey::Pubkey>,
-    system_program: Option<solana_pubkey::Pubkey>,
+    guard: Option<solana_address::Address>,
+    mint: Option<solana_address::Address>,
+    mint_token_account: Option<solana_address::Address>,
+    guard_authority: Option<solana_address::Address>,
+    payer: Option<solana_address::Address>,
+    associated_token_program: Option<solana_address::Address>,
+    token_program: Option<solana_address::Address>,
+    system_program: Option<solana_address::Address>,
     name: Option<String>,
     symbol: Option<String>,
     uri: Option<String>,
@@ -158,27 +156,27 @@ impl CreateGuardBuilder {
         Self::default()
     }
     #[inline(always)]
-    pub fn guard(&mut self, guard: solana_pubkey::Pubkey) -> &mut Self {
+    pub fn guard(&mut self, guard: solana_address::Address) -> &mut Self {
         self.guard = Some(guard);
         self
     }
     #[inline(always)]
-    pub fn mint(&mut self, mint: solana_pubkey::Pubkey) -> &mut Self {
+    pub fn mint(&mut self, mint: solana_address::Address) -> &mut Self {
         self.mint = Some(mint);
         self
     }
     #[inline(always)]
-    pub fn mint_token_account(&mut self, mint_token_account: solana_pubkey::Pubkey) -> &mut Self {
+    pub fn mint_token_account(&mut self, mint_token_account: solana_address::Address) -> &mut Self {
         self.mint_token_account = Some(mint_token_account);
         self
     }
     #[inline(always)]
-    pub fn guard_authority(&mut self, guard_authority: solana_pubkey::Pubkey) -> &mut Self {
+    pub fn guard_authority(&mut self, guard_authority: solana_address::Address) -> &mut Self {
         self.guard_authority = Some(guard_authority);
         self
     }
     #[inline(always)]
-    pub fn payer(&mut self, payer: solana_pubkey::Pubkey) -> &mut Self {
+    pub fn payer(&mut self, payer: solana_address::Address) -> &mut Self {
         self.payer = Some(payer);
         self
     }
@@ -186,20 +184,20 @@ impl CreateGuardBuilder {
     #[inline(always)]
     pub fn associated_token_program(
         &mut self,
-        associated_token_program: solana_pubkey::Pubkey,
+        associated_token_program: solana_address::Address,
     ) -> &mut Self {
         self.associated_token_program = Some(associated_token_program);
         self
     }
     /// `[optional account, default to 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']`
     #[inline(always)]
-    pub fn token_program(&mut self, token_program: solana_pubkey::Pubkey) -> &mut Self {
+    pub fn token_program(&mut self, token_program: solana_address::Address) -> &mut Self {
         self.token_program = Some(token_program);
         self
     }
     /// `[optional account, default to '11111111111111111111111111111111']`
     #[inline(always)]
-    pub fn system_program(&mut self, system_program: solana_pubkey::Pubkey) -> &mut Self {
+    pub fn system_program(&mut self, system_program: solana_address::Address) -> &mut Self {
         self.system_program = Some(system_program);
         self
     }
@@ -264,14 +262,14 @@ impl CreateGuardBuilder {
             guard_authority: self.guard_authority.expect("guard_authority is not set"),
             payer: self.payer.expect("payer is not set"),
             associated_token_program: self.associated_token_program.unwrap_or(
-                solana_pubkey::pubkey!("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"),
+                solana_address::address!("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"),
             ),
-            token_program: self.token_program.unwrap_or(solana_pubkey::pubkey!(
+            token_program: self.token_program.unwrap_or(solana_address::address!(
                 "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
             )),
             system_program: self
                 .system_program
-                .unwrap_or(solana_pubkey::pubkey!("11111111111111111111111111111111")),
+                .unwrap_or(solana_address::address!("11111111111111111111111111111111")),
         };
         let args = CreateGuardInstructionArgs {
             name: self.name.clone().expect("name is not set"),
@@ -401,8 +399,8 @@ impl<'a, 'b> CreateGuardCpi<'a, 'b> {
         remaining_accounts.iter().for_each(|remaining_account| {
             accounts.push(solana_instruction::AccountMeta {
                 pubkey: *remaining_account.0.key,
-                is_signer: remaining_account.1,
-                is_writable: remaining_account.2,
+                is_writable: remaining_account.1,
+                is_signer: remaining_account.2,
             })
         });
         let mut data = CreateGuardInstructionData::new().try_to_vec().unwrap();

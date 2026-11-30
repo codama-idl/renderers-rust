@@ -1,5 +1,72 @@
 # @codama/renderers-rust
 
+## 3.1.3
+
+### Patch Changes
+
+- [#102](https://github.com/codama-idl/renderers-rust/pull/102) [`c82d7e6`](https://github.com/codama-idl/renderers-rust/commit/c82d7e6ad61576b6453ad143a96c67fc2159a83f) Thanks [@plutohan](https://github.com/plutohan)! - Encode numeric PDA seeds as little-endian bytes in `find_pda`/`create_pda`
+
+## 3.1.2
+
+### Patch Changes
+
+- [#117](https://github.com/codama-idl/renderers-rust/pull/117) [`9b7ff9c`](https://github.com/codama-idl/renderers-rust/commit/9b7ff9cee4fcace4c9f6f6b9096382127e98a1ec) Thanks [@lorisleiva](https://github.com/lorisleiva)! - Support `@codama/nodes@1.10`, whose node array attributes are now optional (`Array<T> | undefined`). Array reads are guarded with `?? []` throughout the renderer, and the new `injectedValueNode` value kind now throws an explicit unsupported-node error rather than being silently mishandled.
+
+## 3.1.1
+
+### Patch Changes
+
+- [#82](https://github.com/codama-idl/renderers-rust/pull/82) [`13cfd0f`](https://github.com/codama-idl/renderers-rust/commit/13cfd0f3689c7a0535496d4ba59de2899db18d9e) Thanks [@ShuhaoQing](https://github.com/ShuhaoQing)! - Fix remaining accounts is_writable, is_signer order when invoke
+
+- [#99](https://github.com/codama-idl/renderers-rust/pull/99) [`f90173a`](https://github.com/codama-idl/renderers-rust/commit/f90173a2f489f63beabf2bf702f6467848ee0bc1) Thanks [@lorisleiva](https://github.com/lorisleiva)! - Bump Codama dependencies to the latest version.
+
+## 3.1.0
+
+### Minor Changes
+
+- [#94](https://github.com/codama-idl/renderers-rust/pull/94) [`7d95022`](https://github.com/codama-idl/renderers-rust/commit/7d950220d9d2b2ea93febb0ab66d4e0ab26425ac) Thanks [@Arrowana](https://github.com/Arrowana)! - Use `solana-rpc-client` crate to reduce nested dependencies
+
+## 3.0.0
+
+### Major Changes
+
+- [#92](https://github.com/codama-idl/renderers-rust/pull/92) [`4af6c06`](https://github.com/codama-idl/renderers-rust/commit/4af6c064a279e3d09feae4348a358286314f5a30) Thanks [@grod220](https://github.com/grod220)! - Removed default `serde` support and replaced `kaigan` with `spl-collections`
+
+    **BREAKING CHANGES:**
+    - Generated variable-sized string/vector wrappers now come from `spl-collections` instead of `kaigan`. If you have handwritten code that references these generated wrapper types, update those imports and usages after regenerating your client:
+        - `kaigan::types::RemainderStr` -> `spl_collections::TrailingStr`
+        - `kaigan::types::RemainderVec<T>` -> `spl_collections::TrailingVec<T>`
+        - `kaigan::types::U8PrefixString`, `U16PrefixString`, `U64PrefixString` -> `spl_collections::U8PrefixedStr`, `U16PrefixedStr`, `U64PrefixedStr`
+        - `kaigan::types::U8PrefixVec<T>`, `U16PrefixVec<T>`, `U64PrefixVec<T>` -> `spl_collections::U8PrefixedVec<T>`, `U16PrefixedVec<T>`, `U64PrefixedVec<T>`
+    - `serde` is no longer part of the default or recommended generated client surface. The previous default derives on wrapper types were misleading because their `serde` representation does not match the Borsh/Wincode wire format.
+    - If you still want `serde` derives for a separate JSON representation, you can opt in explicitly via `traitOptions` as shown below. This does not make the generated types serde-compatible with their Borsh/Wincode wire format, but you can define a handwritten implementation with your own serde mapping as needed.
+
+    ```diff
+      traitOptions: {
+        baseDefaults: [
+          'borsh::BorshSerialize',
+          'borsh::BorshDeserialize',
+    +     'serde::Serialize',
+    +     'serde::Deserialize',
+          'Clone',
+          'Debug',
+          'Eq',
+          'PartialEq',
+        ],
+    +   featureFlags: {
+    +     serde: ['serde::Serialize', 'serde::Deserialize'],
+    +   },
+      }
+    ```
+
+- [#90](https://github.com/codama-idl/renderers-rust/pull/90) [`f214970`](https://github.com/codama-idl/renderers-rust/commit/f2149708b5e4a0167a2fe1289b685bd452497d17) Thanks [@grod220](https://github.com/grod220)! - Switch generated Rust code from `solana_pubkey::Pubkey` to `solana_address::Address` and update the default dependency set to newer Solana 3.x and `borsh` 1.0 versions. This affects generated program IDs, account/instruction types, PDA helpers, and public key literals, so downstream users may need to update imports and pubkey usage after regenerating clients.
+
+## 2.0.1
+
+### Patch Changes
+
+- [#88](https://github.com/codama-idl/renderers-rust/pull/88) [`6477636`](https://github.com/codama-idl/renderers-rust/commit/6477636b912a2c263216d9cdeae78b5d06b583f4) Thanks [@yihau](https://github.com/yihau)! - resolve io_other_error and uninlined_format_args warnings
+
 ## 2.0.0
 
 ### Major Changes

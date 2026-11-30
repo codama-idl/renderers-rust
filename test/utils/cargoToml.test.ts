@@ -57,13 +57,13 @@ describe('getUsedDependencyVersions', () => {
 
     test('it automatically includes solana SDK dependencies', () => {
         const renderMap = createRenderMap({
-            'mint.rs': use('solana_pubkey::Pubkey'),
+            'mint.rs': use('solana_address::Address'),
             'token.rs': use('solana_instruction::AccountMeta'),
         });
 
         expect(getUsedDependencyVersions(renderMap, {}, {})).toEqual({
+            'solana-address': DEFAULT_DEPENDENCY_VERSIONS['solana-address'],
             'solana-instruction': DEFAULT_DEPENDENCY_VERSIONS['solana-instruction'],
-            'solana-pubkey': DEFAULT_DEPENDENCY_VERSIONS['solana-pubkey'],
         });
     });
 
@@ -80,13 +80,13 @@ describe('getUsedDependencyVersions', () => {
 
     test('it identifies used dependencies from the content itself', () => {
         const renderMap = createRenderMap({
-            'mint.rs': fragment('pub Struct Mint(solana_pubkey::Pubkey);'),
+            'mint.rs': fragment('pub Struct Mint(solana_address::Address);'),
             'token.rs': fragment('pub Struct Token(solana_instruction::AccountMeta);'),
         });
 
         expect(getUsedDependencyVersions(renderMap, {}, {})).toEqual({
+            'solana-address': DEFAULT_DEPENDENCY_VERSIONS['solana-address'],
             'solana-instruction': DEFAULT_DEPENDENCY_VERSIONS['solana-instruction'],
-            'solana-pubkey': DEFAULT_DEPENDENCY_VERSIONS['solana-pubkey'],
         });
     });
 });
@@ -107,8 +107,7 @@ describe('createNewCargoToml', () => {
         expect(cargoToml.features).toEqual({
             anchor: ['dep:anchor-lang'],
             'anchor-idl-build': ['anchor', 'anchor-lang?/idl-build'],
-            fetch: ['dep:solana-client', 'dep:solana-sdk'],
-            serde: ['dep:serde', 'dep:serde_with'],
+            fetch: ['dep:solana-rpc-client'],
         });
     });
 });

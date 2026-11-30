@@ -11,7 +11,7 @@ use borsh::BorshSerialize;
 /// Accounts.
 #[derive(Debug)]
 pub struct Instruction6 {
-    pub my_account: solana_pubkey::Pubkey,
+    pub my_account: solana_address::Address,
 }
 
 impl Instruction6 {
@@ -38,7 +38,6 @@ impl Instruction6 {
 }
 
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, Eq, PartialEq)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Instruction6InstructionData {}
 
 impl Instruction6InstructionData {
@@ -64,7 +63,7 @@ impl Default for Instruction6InstructionData {
 ///   0. `[writable]` my_account
 #[derive(Clone, Debug, Default)]
 pub struct Instruction6Builder {
-    my_account: Option<solana_pubkey::Pubkey>,
+    my_account: Option<solana_address::Address>,
     __remaining_accounts: Vec<solana_instruction::AccountMeta>,
 }
 
@@ -73,7 +72,7 @@ impl Instruction6Builder {
         Self::default()
     }
     #[inline(always)]
-    pub fn my_account(&mut self, my_account: solana_pubkey::Pubkey) -> &mut Self {
+    pub fn my_account(&mut self, my_account: solana_address::Address) -> &mut Self {
         self.my_account = Some(my_account);
         self
     }
@@ -156,8 +155,8 @@ impl<'a, 'b> Instruction6Cpi<'a, 'b> {
         remaining_accounts.iter().for_each(|remaining_account| {
             accounts.push(solana_instruction::AccountMeta {
                 pubkey: *remaining_account.0.key,
-                is_signer: remaining_account.1,
-                is_writable: remaining_account.2,
+                is_writable: remaining_account.1,
+                is_signer: remaining_account.2,
             })
         });
         let data = Instruction6InstructionData::new().try_to_vec().unwrap();

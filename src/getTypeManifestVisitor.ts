@@ -85,10 +85,10 @@ export function getTypeManifestVisitor(options: {
                     }
 
                     if (isNode(arrayType.count, 'remainderCountNode')) {
-                        childManifest.imports.add('kaigan::types::RemainderVec');
+                        childManifest.imports.add('spl_collections::TrailingVec');
                         return {
                             ...childManifest,
-                            type: `RemainderVec<${childManifest.type}>`,
+                            type: `TrailingVec<${childManifest.type}>`,
                         };
                     }
 
@@ -104,10 +104,10 @@ export function getTypeManifestVisitor(options: {
                             case 'u16':
                             case 'u64': {
                                 const prefixFormat = prefix.format.toUpperCase();
-                                childManifest.imports.add(`kaigan::types::${prefixFormat}PrefixVec`);
+                                childManifest.imports.add(`spl_collections::${prefixFormat}PrefixedVec`);
                                 return {
                                     ...childManifest,
-                                    type: `${prefixFormat}PrefixVec<${childManifest.type}>`,
+                                    type: `${prefixFormat}PrefixedVec<${childManifest.type}>`,
                                 };
                             }
                             case 'shortU16': {
@@ -219,13 +219,13 @@ export function getTypeManifestVisitor(options: {
                     parentName = originalParentName;
 
                     let derive = '';
-                    if (parentNode && childManifest.type === '(Pubkey)') {
+                    if (parentNode && childManifest.type === '(Address)') {
                         derive = getSerdeFieldAttribute(
                             'serde_with::As::<serde_with::DisplayFromStr>',
                             parentNode,
                             traitOptions,
                         );
-                    } else if (parentNode && childManifest.type === '(Vec<Pubkey>)') {
+                    } else if (parentNode && childManifest.type === '(Vec<Address>)') {
                         derive = getSerdeFieldAttribute(
                             'serde_with::As::<Vec<serde_with::DisplayFromStr>>',
                             parentNode,
@@ -246,7 +246,7 @@ export function getTypeManifestVisitor(options: {
                         throw new Error('Enum type must have a parent name.');
                     }
 
-                    const variants = enumType.variants.map(variant => visit(variant, self));
+                    const variants = (enumType.variants ?? []).map(variant => visit(variant, self));
                     const variantNames = variants.map(variant => variant.type).join('\n');
                     const mergedManifest = mergeManifests(variants);
 
@@ -312,9 +312,9 @@ export function getTypeManifestVisitor(options: {
 
                 visitPublicKeyType() {
                     return {
-                        imports: new ImportMap().add('solana_pubkey::Pubkey'),
+                        imports: new ImportMap().add('solana_address::Address'),
                         nestedStructs: [],
-                        type: 'Pubkey',
+                        type: 'Address',
                     };
                 },
 
@@ -341,9 +341,9 @@ export function getTypeManifestVisitor(options: {
                 visitStringType() {
                     if (!parentSize) {
                         return {
-                            imports: new ImportMap().add(`kaigan::types::RemainderStr`),
+                            imports: new ImportMap().add(`spl_collections::TrailingStr`),
                             nestedStructs: [],
-                            type: `RemainderStr`,
+                            type: `TrailingStr`,
                         };
                     }
 
@@ -368,9 +368,9 @@ export function getTypeManifestVisitor(options: {
                             case 'u64': {
                                 const prefix = parentSize.format.toUpperCase();
                                 return {
-                                    imports: new ImportMap().add(`kaigan::types::${prefix}PrefixString`),
+                                    imports: new ImportMap().add(`spl_collections::${prefix}PrefixedStr`),
                                     nestedStructs: [],
-                                    type: `${prefix}PrefixString`,
+                                    type: `${prefix}PrefixedStr`,
                                 };
                             }
                             default:
@@ -407,13 +407,13 @@ export function getTypeManifestVisitor(options: {
 
                     let derive = '';
                     if (parentNode) {
-                        if (fieldManifest.type === 'Pubkey') {
+                        if (fieldManifest.type === 'Address') {
                             derive = getSerdeFieldAttribute(
                                 'serde_with::As::<serde_with::DisplayFromStr>',
                                 parentNode,
                                 traitOptions,
                             );
-                        } else if (fieldManifest.type === 'Vec<Pubkey>') {
+                        } else if (fieldManifest.type === 'Vec<Address>') {
                             derive = getSerdeFieldAttribute(
                                 'serde_with::As::<Vec<serde_with::DisplayFromStr>>',
                                 parentNode,
@@ -454,7 +454,7 @@ export function getTypeManifestVisitor(options: {
                         throw new Error('Struct type must have a parent name.');
                     }
 
-                    const fields = structType.fields.map(field => visit(field, self));
+                    const fields = (structType.fields ?? []).map(field => visit(field, self));
                     const fieldTypes = fields.map(field => field.type).join('\n');
                     const mergedManifest = mergeManifests(fields);
 
@@ -484,7 +484,7 @@ export function getTypeManifestVisitor(options: {
                 },
 
                 visitTupleType(tupleType, { self }) {
-                    const items = tupleType.items.map(item => visit(item, self));
+                    const items = (tupleType.items ?? []).map(item => visit(item, self));
                     const mergedManifest = mergeManifests(items);
 
                     return {
