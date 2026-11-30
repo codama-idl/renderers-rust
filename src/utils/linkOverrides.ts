@@ -14,6 +14,7 @@ type OverridableNodes = AccountLinkNode | DefinedTypeLinkNode | InstructionLinkN
 export type GetImportFromFunction = (node: OverridableNodes, fallback?: string) => string;
 
 export function getImportFromFactory(overrides: LinkOverrides): GetImportFromFunction {
+    // Keys must match node identifiers exactly.
     const linkOverrides = {
         accounts: overrides.accounts ?? {},
         definedTypes: overrides.definedTypes ?? {},

@@ -18,8 +18,10 @@ Render IDLs of the Codama v2 standard. The renderer now depends on the v2 releas
 
 **Node.js 22.12.0 or later is required**, as Codama v2 does.
 
-**Instruction data must be a struct.** Instruction arguments are read from the `data` of the instruction. Instruction data linking to a defined type, which only native v2 IDLs can express, throws `CODAMA_ERROR__RENDERERS__UNSUPPORTED_NODE`.
+**Account and instruction data must be structs.** Instruction arguments are read from the `data` of the instruction. Account or instruction data of any other type, e.g. a link to a defined type, which only native v2 IDLs can express, throws `CODAMA_ERROR__RENDERERS__UNSUPPORTED_NODE`.
 
 **Names are derived from identifiers of any casing.** Node identifiers keep their original casing in v2, e.g. `transfer_tokens` from an Anchor IDL, and every generated name goes through the casing helpers of `@codama/fragments/casing`. Fields of struct values now use their snake_case form, matching the fields of the generated structs.
+
+**Option keys must match identifiers exactly.** Keys of `linkOverrides` and `traitOptions.overrides` are compared with node identifiers as they are, e.g. `Counter` rather than `counter` for a type from an Anchor IDL.
 
 **The `resolvers` link override is removed**, since resolvers are no longer value nodes in Codama v2 and the renderer never rendered them.

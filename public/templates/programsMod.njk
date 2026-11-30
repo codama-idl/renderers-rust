@@ -4,7 +4,7 @@
 
 use solana_address::{address, Address};
 
-{% for program in programsToExport | sort(false, false, 'name') %}
+{% for program in programsToExport | sort(false, false, 'identifier') %}
 
   /// `{{ program.identifier | snakeCase }}` program ID.
   pub const {{ program.identifier | snakeCase | upper }}_ID: Address = address!("{{ program.publicKey }}");

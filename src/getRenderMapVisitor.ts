@@ -83,7 +83,10 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
                     const typeManifest = visit(node, typeManifestVisitor);
 
                     // Discriminator constants.
-                    const fields = isNode(node.data, 'structTypeNode') ? (node.data.fields ?? []) : [];
+                    if (!isNode(node.data, 'structTypeNode')) {
+                        throw new CodamaError(CODAMA_ERROR__RENDERERS__UNSUPPORTED_NODE, { path: [node, node.data] });
+                    }
+                    const fields = node.data.fields ?? [];
                     const discriminatorConstants = getDiscriminatorConstants({
                         discriminatorNodes: node.discriminators ?? [],
                         fields,

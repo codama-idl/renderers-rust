@@ -2,11 +2,11 @@
 
 {% block main %}
 
-{% for instruction in instructionsToExport | sort(false, false, 'name') %}
+{% for instruction in instructionsToExport | sort(false, false, 'identifier') %}
   pub(crate) mod r#{{ instruction.identifier | snakeCase }};
 {% endfor %}
 
-{% for instruction in instructionsToExport | sort(false, false, 'name') %}
+{% for instruction in instructionsToExport | sort(false, false, 'identifier') %}
   pub use self::r#{{ instruction.identifier | snakeCase }}::*;
 {% endfor %}
 

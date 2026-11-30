@@ -2,11 +2,11 @@
 
 {% block main %}
 
-{% for definedType in definedTypesToExport | sort(false, false, 'name') %}
+{% for definedType in definedTypesToExport | sort(false, false, 'identifier') %}
   pub(crate) mod r#{{ definedType.identifier | snakeCase }};
 {% endfor %}
 
-{% for definedType in definedTypesToExport | sort(false, false, 'name') %}
+{% for definedType in definedTypesToExport | sort(false, false, 'identifier') %}
   pub use self::r#{{ definedType.identifier | snakeCase }}::*;
 {% endfor %}
 

@@ -102,7 +102,7 @@ describe('default values', () => {
         // When we get the traits from the node using the
         // default options with the overrides attribute.
         const { render, imports } = getTraitsFromNode(node, {
-            overrides: { coordinates: ['My', 'special::Traits'] },
+            overrides: { Coordinates: ['My', 'special::Traits'] },
         });
 
         // Then we expect the following traits to be rendered.
@@ -125,7 +125,7 @@ describe('default values', () => {
         // When we get the traits from the node using custom traits
         // such that some are part of the feature flag defaults.
         const { render } = getTraitsFromNode(node, {
-            overrides: { coordinates: ['My', 'special::Traits', 'serde::Serialize'] },
+            overrides: { Coordinates: ['My', 'special::Traits', 'serde::Serialize'] },
         });
 
         // Then we expect the following traits to be rendered.
@@ -291,7 +291,7 @@ describe('overridden traits', () => {
         const { render } = getTraitsFromNode(node, {
             ...RESET_OPTIONS,
             baseDefaults: ['MyBaseTrait'],
-            overrides: { feedback: ['MyFeedbackTrait'] },
+            overrides: { Feedback: ['MyFeedbackTrait'] },
             scalarEnumDefaults: ['MyScalarEnumTrait'],
         });
 
@@ -299,22 +299,21 @@ describe('overridden traits', () => {
         expect(render).toBe(`#[derive(MyFeedbackTrait)]\n`);
     });
 
-    test('it finds traits to override when using pascal case', () => {
+    test('it only finds traits to override whose key matches the identifier exactly', () => {
         // Given a scalar enum defined type.
         const node = definedTypeNode({
             identifier: 'Feedback',
             type: enumTypeNode([enumVariantTypeNode('Good'), enumVariantTypeNode('Bad')]),
         });
 
-        // When we get the traits from the node such that
-        // we use PascalCase for the type name.
+        // When we get the traits from the node using a key with a different casing.
         const { render } = getTraitsFromNode(node, {
             ...RESET_OPTIONS,
-            overrides: { Feedback: ['MyFeedbackTrait'] },
+            overrides: { feedback: ['MyFeedbackTrait'] },
         });
 
-        // Then we still expect the custom feedback traits to be rendered.
-        expect(render).toBe(`#[derive(MyFeedbackTrait)]\n`);
+        // Then we expect the override to be ignored.
+        expect(render).not.toContain('MyFeedbackTrait');
     });
 
     test('it identifies feature flags under all overridden traits', () => {
@@ -330,7 +329,7 @@ describe('overridden traits', () => {
         const { render } = getTraitsFromNode(node, {
             ...RESET_OPTIONS,
             featureFlags: { custom: ['MyFeedbackTrait'] },
-            overrides: { feedback: ['MyFeedbackTrait', 'MyNonFeatureTrait'] },
+            overrides: { Feedback: ['MyFeedbackTrait', 'MyNonFeatureTrait'] },
         });
 
         // Then we expect some of the overridden traits to be rendered under feature flags.
