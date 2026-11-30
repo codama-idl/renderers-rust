@@ -289,9 +289,7 @@ describe('peer dependencies', () => {
         // The content scanner detects `num_derive` but `num_traits` never appears
         // in the rendered source — it's only referenced by the proc-macro expansion.
         const renderMap = createRenderMap({
-            'my_enum.rs': fragment(
-                '#[derive(num_derive::FromPrimitive)]\npub enum MyEnum { A, B, C }',
-            ),
+            'my_enum.rs': fragment('#[derive(num_derive::FromPrimitive)]\npub enum MyEnum { A, B, C }'),
         });
 
         const result = getUsedDependencyVersions(renderMap, {}, {});

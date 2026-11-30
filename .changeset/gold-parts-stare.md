@@ -2,4 +2,4 @@
 '@codama/renderers-rust': patch
 ---
 
-fix: include num-traits in Cargo.toml when num-derive is used
+Include `num-traits` in the synced `Cargo.toml` whenever `num-derive` is used, since the code derived by `num-derive` depends on it.
