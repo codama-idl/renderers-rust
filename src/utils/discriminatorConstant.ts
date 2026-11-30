@@ -1,14 +1,12 @@
+import { camelCase, snakeCase } from '@codama/fragments/casing';
 import {
-    camelCase,
     ConstantDiscriminatorNode,
     DiscriminatorNode,
     FieldDiscriminatorNode,
-    InstructionArgumentNode,
     isNode,
     isNodeFilter,
-    snakeCase,
     StructFieldTypeNode,
-    VALUE_NODES,
+    VALUE_NODE_KINDS,
 } from '@codama/nodes';
 import { visit } from '@codama/visitors-core';
 
@@ -27,7 +25,7 @@ function mergeFragments(fragments: Fragment[], merge: (parts: string[]) => strin
 
 export function getDiscriminatorConstants(scope: {
     discriminatorNodes: DiscriminatorNode[];
-    fields: InstructionArgumentNode[] | StructFieldTypeNode[];
+    fields: StructFieldTypeNode[];
     getImportFrom: GetImportFromFunction;
     prefix: string;
     typeManifestVisitor: ReturnType<typeof getTypeManifestVisitor>;
@@ -43,7 +41,7 @@ function getDiscriminatorConstant(
     discriminatorNode: DiscriminatorNode,
     scope: {
         discriminatorNodes: DiscriminatorNode[];
-        fields: InstructionArgumentNode[] | StructFieldTypeNode[];
+        fields: StructFieldTypeNode[];
         getImportFrom: GetImportFromFunction;
         prefix: string;
         typeManifestVisitor: ReturnType<typeof getTypeManifestVisitor>;
@@ -82,7 +80,7 @@ function getConstantDiscriminatorConstant(
 function getFieldDiscriminatorConstant(
     discriminatorNode: FieldDiscriminatorNode,
     scope: {
-        fields: InstructionArgumentNode[] | StructFieldTypeNode[];
+        fields: StructFieldTypeNode[];
         getImportFrom: GetImportFromFunction;
         prefix: string;
         typeManifestVisitor: ReturnType<typeof getTypeManifestVisitor>;
@@ -90,12 +88,13 @@ function getFieldDiscriminatorConstant(
 ): Fragment | null {
     const { fields, prefix, getImportFrom, typeManifestVisitor } = scope;
 
-    const field = fields.find(f => f.name === discriminatorNode.name);
-    if (!field || !field.defaultValue || !isNode(field.defaultValue, VALUE_NODES)) {
+    // Only discriminators on top-level fields, whose path is the field identifier, get a constant.
+    const field = fields.find(f => (f.identifier as string) === discriminatorNode.path);
+    if (!field || !field.defaultValue || !isNode(field.defaultValue, VALUE_NODE_KINDS)) {
         return null;
     }
 
-    const name = camelCase(`${prefix}_${discriminatorNode.name}`);
+    const name = camelCase(`${prefix}_${discriminatorNode.path}`);
     const typeManifest = visit(field.type, typeManifestVisitor);
     const value = renderValueNode(field.defaultValue, getImportFrom);
     return getConstant(name, typeManifest, value);

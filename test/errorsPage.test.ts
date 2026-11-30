@@ -1,5 +1,5 @@
+import { getFromRenderMap } from '@codama/fragments';
 import { errorNode, programNode } from '@codama/nodes';
-import { getFromRenderMap } from '@codama/renderers-core';
 import { visit } from '@codama/visitors-core';
 import { test } from 'vitest';
 
@@ -12,16 +12,16 @@ test('it renders codes for errors', () => {
         errors: [
             errorNode({
                 code: 6000,
+                identifier: 'InvalidInstruction',
                 message: 'Invalid instruction',
-                name: 'InvalidInstruction',
             }),
             errorNode({
                 code: 7000,
+                identifier: 'InvalidProgram',
                 message: 'Invalid program',
-                name: 'InvalidProgram',
             }),
         ],
-        name: 'splToken',
+        identifier: 'splToken',
         publicKey: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
     });
 

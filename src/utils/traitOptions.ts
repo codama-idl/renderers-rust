@@ -1,12 +1,4 @@
-import {
-    AccountNode,
-    assertIsNode,
-    camelCase,
-    DefinedTypeNode,
-    InstructionNode,
-    isNode,
-    isScalarEnum,
-} from '@codama/nodes';
+import { AccountNode, assertIsNode, DefinedTypeNode, InstructionNode, isNode, isScalarEnum } from '@codama/nodes';
 
 import { ImportMap } from '../ImportMap';
 
@@ -70,10 +62,8 @@ export function getTraitsFromNode(
     }
 
     // Find all the FQN traits for the node.
-    const sanitizedOverrides = Object.fromEntries(
-        Object.entries(options.overrides).map(([key, value]) => [camelCase(key), value]),
-    );
-    const nodeOverrides: string[] | undefined = sanitizedOverrides[node.name];
+    // Keys must match node identifiers exactly.
+    const nodeOverrides: string[] | undefined = options.overrides[node.identifier];
     const allTraits = nodeOverrides === undefined ? getDefaultTraits(nodeType, options) : nodeOverrides;
 
     // Wrap the traits in feature flags if necessary.
@@ -185,10 +175,8 @@ export function getSerdeFieldAttribute(
     }
 
     // Find all the traits for the node.
-    const sanitizedOverrides = Object.fromEntries(
-        Object.entries(options.overrides).map(([key, value]) => [camelCase(key), value]),
-    );
-    const nodeOverrides: string[] | undefined = sanitizedOverrides[node.name];
+    // Keys must match node identifiers exactly.
+    const nodeOverrides: string[] | undefined = options.overrides[node.identifier];
     const allTraits = nodeOverrides === undefined ? getDefaultTraits(nodeType, options) : nodeOverrides;
 
     // Check if serde traits are present.

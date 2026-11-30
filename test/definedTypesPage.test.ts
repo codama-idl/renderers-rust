@@ -1,18 +1,16 @@
+import { getFromRenderMap } from '@codama/fragments';
 import {
     definedTypeNode,
-    enumEmptyVariantTypeNode,
-    enumStructVariantTypeNode,
-    enumTupleVariantTypeNode,
     enumTypeNode,
-    numberTypeNode,
+    enumVariantTypeNode,
+    integerTypeNode,
     programNode,
-    sizePrefixTypeNode,
+    sizePrefixTransformNode,
     stringTypeNode,
     structFieldTypeNode,
     structTypeNode,
     tupleTypeNode,
 } from '@codama/nodes';
-import { getFromRenderMap } from '@codama/renderers-core';
 import { visit } from '@codama/visitors-core';
 import { expect, test } from 'vitest';
 
@@ -24,16 +22,16 @@ test('it renders a prefix string on a defined type', () => {
     const node = programNode({
         definedTypes: [
             definedTypeNode({
-                name: 'blob',
+                identifier: 'blob',
                 type: structTypeNode([
                     structFieldTypeNode({
-                        name: 'contentType',
-                        type: sizePrefixTypeNode(stringTypeNode('utf8'), numberTypeNode('u8')),
+                        identifier: 'contentType',
+                        type: stringTypeNode('utf8', { transforms: [sizePrefixTransformNode(integerTypeNode('u8'))] }),
                     }),
                 ]),
             }),
         ],
-        name: 'splToken',
+        identifier: 'splToken',
         publicKey: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
     });
 
@@ -52,11 +50,11 @@ test('it renders a scalar enum with Copy derive', () => {
     const node = programNode({
         definedTypes: [
             definedTypeNode({
-                name: 'tag',
-                type: enumTypeNode([enumEmptyVariantTypeNode('Uninitialized'), enumEmptyVariantTypeNode('Account')]),
+                identifier: 'tag',
+                type: enumTypeNode([enumVariantTypeNode('Uninitialized'), enumVariantTypeNode('Account')]),
             }),
         ],
-        name: 'splToken',
+        identifier: 'splToken',
         publicKey: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
     });
 
@@ -72,22 +70,23 @@ test('it renders a non-scalar enum without Copy derive', () => {
     const node = programNode({
         definedTypes: [
             definedTypeNode({
-                name: 'tagWithStruct',
+                identifier: 'tagWithStruct',
                 type: enumTypeNode([
-                    enumEmptyVariantTypeNode('Uninitialized'),
-                    enumStructVariantTypeNode(
-                        'Account',
-                        structTypeNode([
+                    enumVariantTypeNode('Uninitialized'),
+                    enumVariantTypeNode('Account', {
+                        data: structTypeNode([
                             structFieldTypeNode({
-                                name: 'contentType',
-                                type: sizePrefixTypeNode(stringTypeNode('utf8'), numberTypeNode('u8')),
+                                identifier: 'contentType',
+                                type: stringTypeNode('utf8', {
+                                    transforms: [sizePrefixTransformNode(integerTypeNode('u8'))],
+                                }),
                             }),
                         ]),
-                    ),
+                    }),
                 ]),
             }),
         ],
-        name: 'splToken',
+        identifier: 'splToken',
         publicKey: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
     });
 
@@ -108,15 +107,15 @@ test('it renders scalar enum variants with their custom discriminators', () => {
     const node = programNode({
         definedTypes: [
             definedTypeNode({
-                name: 'direction',
+                identifier: 'direction',
                 type: enumTypeNode([
-                    enumEmptyVariantTypeNode('up'),
-                    enumEmptyVariantTypeNode('down', 3),
-                    enumEmptyVariantTypeNode('left', 5),
+                    enumVariantTypeNode('up'),
+                    enumVariantTypeNode('down', { discriminator: 3 }),
+                    enumVariantTypeNode('left', { discriminator: 5 }),
                 ]),
             }),
         ],
-        name: 'splToken',
+        identifier: 'splToken',
         publicKey: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
     });
 
@@ -139,19 +138,18 @@ test('it renders data enum variants with their custom discriminators', () => {
     const node = programNode({
         definedTypes: [
             definedTypeNode({
-                name: 'command',
+                identifier: 'command',
                 type: enumTypeNode([
-                    enumEmptyVariantTypeNode('quit'),
-                    enumTupleVariantTypeNode('write', tupleTypeNode([numberTypeNode('u32')]), 3),
-                    enumStructVariantTypeNode(
-                        'move',
-                        structTypeNode([structFieldTypeNode({ name: 'x', type: numberTypeNode('u32') })]),
-                        5,
-                    ),
+                    enumVariantTypeNode('quit'),
+                    enumVariantTypeNode('write', { data: tupleTypeNode([integerTypeNode('u32')]), discriminator: 3 }),
+                    enumVariantTypeNode('move', {
+                        data: structTypeNode([structFieldTypeNode({ identifier: 'x', type: integerTypeNode('u32') })]),
+                        discriminator: 5,
+                    }),
                 ]),
             }),
         ],
-        name: 'splToken',
+        identifier: 'splToken',
         publicKey: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
     });
 
@@ -173,13 +171,13 @@ test('it rejects custom discriminators on enums that are not u8-sized', () => {
     const node = programNode({
         definedTypes: [
             definedTypeNode({
-                name: 'direction',
-                type: enumTypeNode([enumEmptyVariantTypeNode('up', 300), enumEmptyVariantTypeNode('down')], {
-                    size: numberTypeNode('u16'),
+                identifier: 'direction',
+                type: enumTypeNode([enumVariantTypeNode('up', { discriminator: 300 }), enumVariantTypeNode('down')], {
+                    size: integerTypeNode('u16'),
                 }),
             }),
         ],
-        name: 'splToken',
+        identifier: 'splToken',
         publicKey: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
     });
 
@@ -192,11 +190,11 @@ test('it renders enums without custom discriminators as before', () => {
     const node = programNode({
         definedTypes: [
             definedTypeNode({
-                name: 'direction',
-                type: enumTypeNode([enumEmptyVariantTypeNode('up'), enumEmptyVariantTypeNode('down')]),
+                identifier: 'direction',
+                type: enumTypeNode([enumVariantTypeNode('up'), enumVariantTypeNode('down')]),
             }),
         ],
-        name: 'splToken',
+        identifier: 'splToken',
         publicKey: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
     });
 
@@ -217,11 +215,11 @@ test('it rejects custom discriminators that do not fit in a u8', () => {
     const node = programNode({
         definedTypes: [
             definedTypeNode({
-                name: 'direction',
-                type: enumTypeNode([enumEmptyVariantTypeNode('up'), enumEmptyVariantTypeNode('down', 256)]),
+                identifier: 'direction',
+                type: enumTypeNode([enumVariantTypeNode('up'), enumVariantTypeNode('down', { discriminator: 256 })]),
             }),
         ],
-        name: 'splToken',
+        identifier: 'splToken',
         publicKey: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
     });
 

@@ -1,9 +1,9 @@
+import { pascalCase, snakeCase } from '@codama/fragments/casing';
 import {
     arrayValueNode,
     bytesValueNode,
+    integerValueNode,
     isNode,
-    numberValueNode,
-    pascalCase,
     RegisteredValueNode,
     ValueNode,
 } from '@codama/nodes';
@@ -49,7 +49,7 @@ export function renderValueNodeVisitor(
         },
         visitBytesValue(node) {
             const bytes = getBytesFromBytesValueNode(node);
-            const numbers = Array.from(bytes).map(numberValueNode);
+            const numbers = Array.from(bytes).map(byte => integerValueNode(String(byte)));
             return visit(arrayValueNode(numbers), this);
         },
         visitConstantValue(node) {
@@ -59,10 +59,10 @@ export function renderValueNodeVisitor(
             if (isNode(node.type, 'stringTypeNode') && isNode(node.value, 'stringValueNode')) {
                 return visit(bytesValueNode(node.type.encoding, node.value.string), this);
             }
-            if (isNode(node.type, 'numberTypeNode') && isNode(node.value, 'numberValueNode')) {
+            if (isNode(node.type, 'integerTypeNode') && isNode(node.value, 'integerValueNode')) {
                 const numberManifest = visit(node.value, this);
                 const { format, endian } = node.type;
-                const byteFunction = endian === 'le' ? 'to_le_bytes' : 'to_be_bytes';
+                const byteFunction = endian === 'be' ? 'to_be_bytes' : 'to_le_bytes';
                 numberManifest.render = `${numberManifest.render}${format}.${byteFunction}()`;
                 return numberManifest;
             }
@@ -70,7 +70,7 @@ export function renderValueNodeVisitor(
         },
         visitEnumValue(node) {
             const imports = new ImportMap();
-            const enumName = pascalCase(node.enum.name);
+            const enumName = pascalCase(node.enum.identifier);
             const variantName = pascalCase(node.variant);
             const importFrom = getImportFrom(node.enum);
             imports.add(`${importFrom}::${enumName}`);
@@ -84,10 +84,23 @@ export function renderValueNodeVisitor(
                 render: `${enumName}::${variantName} ${fields}`,
             };
         },
+        visitFloatValue(node) {
+            // Rust float literals need a decimal point, e.g. `1.0` rather than `1`.
+            return {
+                imports: new ImportMap(),
+                render: /^-?\d+$/.test(node.value) ? `${node.value}.0` : node.value,
+            };
+        },
         visitInjectedValue() {
             // An injected value is resolved by key from a surrounding provider at a later stage,
             // so it has no concrete Rust rendering here.
             throw new Error('Unsupported injected value node.');
+        },
+        visitIntegerValue(node) {
+            return {
+                imports: new ImportMap(),
+                render: node.value,
+            };
         },
         visitMapEntryValue(node) {
             const mapKey = visit(node.key, this);
@@ -109,12 +122,6 @@ export function renderValueNodeVisitor(
             return {
                 imports: new ImportMap(),
                 render: 'None',
-            };
-        },
-        visitNumberValue(node) {
-            return {
-                imports: new ImportMap(),
-                render: node.number.toString(),
             };
         },
         visitPublicKeyValue(node) {
@@ -148,7 +155,7 @@ export function renderValueNodeVisitor(
             const structValue = visit(node.value, this);
             return {
                 imports: structValue.imports,
-                render: `${node.name}: ${structValue.render}`,
+                render: `${snakeCase(node.identifier)}: ${structValue.render}`,
             };
         },
         visitStructValue(node) {

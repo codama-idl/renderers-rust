@@ -2,12 +2,12 @@
 
 {% block main %}
 
-{% for account in accountsToExport | sort(false, false, 'name') %}
-  pub(crate) mod r#{{ account.name | snakeCase }};
+{% for account in accountsToExport | sort(false, false, 'identifier') %}
+  pub(crate) mod r#{{ account.identifier | snakeCase }};
 {% endfor %}
 
-{% for account in accountsToExport | sort(false, false, 'name') %}
-  pub use self::r#{{ account.name | snakeCase }}::*;
+{% for account in accountsToExport | sort(false, false, 'identifier') %}
+  pub use self::r#{{ account.identifier | snakeCase }}::*;
 {% endfor %}
 
 {% endblock %}

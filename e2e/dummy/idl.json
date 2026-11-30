@@ -1,189 +1,221 @@
 {
-    "kind": "rootNode",
-    "program": {
-      "kind": "programNode",
-      "pdas": [],
-      "accounts": [],
-      "instructions": [
-        {
-          "kind": "instructionNode",
-          "name": "instruction1",
-          "optionalAccountStrategy": "programId",
-          "docs": ["Testing instructions with no accounts or arguments"],
-          "accounts": [],
-          "arguments": [],
-          "remainingAccounts": []
-        },
-        {
-          "kind": "instructionNode",
-          "name": "instruction2",
-          "optionalAccountStrategy": "programId",
-          "docs": ["Testing instructions with remaining accounts only"],
-          "accounts": [],
-          "arguments": [],
-          "remainingAccounts": [
+  "kind": "rootNode",
+  "standard": "codama",
+  "version": "2.0.0",
+  "program": {
+    "kind": "programNode",
+    "identifier": "dummy",
+    "publicKey": "Dummy11111111111111111111111111111111111111",
+    "version": "3.0.1",
+    "instructions": [
+      {
+        "kind": "instructionNode",
+        "identifier": "instruction1",
+        "optionalAccountStrategy": "programId",
+        "docs": "Testing instructions with no accounts or arguments"
+      },
+      {
+        "kind": "instructionNode",
+        "identifier": "instruction2",
+        "optionalAccountStrategy": "programId",
+        "docs": "Testing instructions with remaining accounts only",
+        "remainingAccounts": [
+          {
+            "kind": "instructionRemainingAccountsNode",
+            "identifier": "remainingAccounts",
+            "isOptional": true,
+            "isSigner": false
+          }
+        ]
+      },
+      {
+        "kind": "instructionNode",
+        "identifier": "instruction3",
+        "optionalAccountStrategy": "programId",
+        "docs": "Testing instructions with discriminator only",
+        "data": {
+          "kind": "structTypeNode",
+          "fields": [
             {
-              "kind": "instructionRemainingAccountsNode",
-              "value": {
-                "kind": "argumentValueNode",
-                "name": "remainingAccounts"
-              },
-              "isOptional": true,
-              "isSigner": false
-            }
-          ]
-        },
-        {
-          "kind": "instructionNode",
-          "name": "instruction3",
-          "optionalAccountStrategy": "programId",
-          "docs": ["Testing instructions with discriminator only"],
-          "accounts": [],
-          "arguments": [
-            {
-              "kind": "instructionArgumentNode",
-              "name": "discriminator",
+              "kind": "structFieldTypeNode",
+              "identifier": "discriminator",
+              "defaultValueStrategy": "omitted",
               "type": {
-                "kind": "numberTypeNode",
+                "kind": "integerTypeNode",
                 "format": "u32",
                 "endian": "le"
               },
-              "docs": [],
-              "defaultValue": { "kind": "numberValueNode", "number": 42 },
-              "defaultValueStrategy": "omitted"
-            }
-          ],
-          "discriminators": [
-            {
-              "kind": "fieldDiscriminatorNode",
-              "name": "discriminator",
-              "offset": 0
+              "defaultValue": {
+                "kind": "integerValueNode",
+                "value": "42"
+              }
             }
           ]
         },
-        {
-          "kind": "instructionNode",
-          "name": "instruction4",
-          "optionalAccountStrategy": "programId",
-          "docs": ["Testing instructions with arguments only"],
-          "accounts": [],
-          "arguments": [
+        "discriminators": [
+          {
+            "kind": "fieldDiscriminatorNode",
+            "path": "discriminator",
+            "offset": 0
+          }
+        ]
+      },
+      {
+        "kind": "instructionNode",
+        "identifier": "instruction4",
+        "optionalAccountStrategy": "programId",
+        "docs": "Testing instructions with arguments only",
+        "data": {
+          "kind": "structTypeNode",
+          "fields": [
             {
-              "kind": "instructionArgumentNode",
-              "name": "myArgument",
+              "kind": "structFieldTypeNode",
+              "identifier": "myArgument",
               "type": {
-                "kind": "numberTypeNode",
+                "kind": "integerTypeNode",
                 "format": "u64",
                 "endian": "le"
-              },
-              "docs": []
+              }
             }
           ]
-        },
-        {
-          "kind": "instructionNode",
-          "name": "instruction5",
-          "optionalAccountStrategy": "programId",
-          "docs": ["Testing instructions with optional arguments only"],
-          "accounts": [],
-          "arguments": [
-            {
-              "kind": "instructionArgumentNode",
-              "name": "myArgument",
-              "type": {
-                "kind": "numberTypeNode",
-                "format": "u64",
-                "endian": "le"
-              },
-              "defaultValue": { "kind": "numberValueNode", "number": 42 },
-              "docs": []
-            }
-          ]
-        },
-        {
-          "kind": "instructionNode",
-          "name": "instruction6",
-          "optionalAccountStrategy": "programId",
-          "docs": ["Testing instructions with accounts only"],
-          "accounts": [
-            {
-              "kind": "instructionAccountNode",
-              "name": "myAccount",
-              "isWritable": true,
-              "isSigner": false,
-              "isOptional": false,
-              "docs": []
-            }
-          ],
-          "arguments": []
-        },
-        {
-          "kind": "instructionNode",
-          "name": "instruction7",
-          "optionalAccountStrategy": "programId",
-          "docs": ["Testing instructions with optional accounts only"],
-          "accounts": [
-            {
-              "kind": "instructionAccountNode",
-              "name": "myAccount",
-              "isWritable": true,
-              "isSigner": false,
-              "isOptional": true,
-              "docs": []
-            }
-          ],
-          "arguments": []
         }
-      ],
-      "definedTypes": [
+      },
+      {
+        "kind": "instructionNode",
+        "identifier": "instruction5",
+        "optionalAccountStrategy": "programId",
+        "docs": "Testing instructions with optional arguments only",
+        "data": {
+          "kind": "structTypeNode",
+          "fields": [
             {
-                "kind": "definedTypeNode",
-                "name": "priority",
-                "type": {
-                    "kind": "enumTypeNode",
-                    "variants": [
-                        { "kind": "enumEmptyVariantTypeNode", "name": "low" },
-                        { "kind": "enumEmptyVariantTypeNode", "name": "medium", "discriminator": 3 },
-                        { "kind": "enumEmptyVariantTypeNode", "name": "high", "discriminator": 5 }
-                    ],
-                    "size": { "kind": "numberTypeNode", "format": "u8", "endian": "le" }
-                }
+              "kind": "structFieldTypeNode",
+              "identifier": "myArgument",
+              "type": {
+                "kind": "integerTypeNode",
+                "format": "u64",
+                "endian": "le"
+              },
+              "defaultValue": {
+                "kind": "integerValueNode",
+                "value": "42"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "instructionNode",
+        "identifier": "instruction6",
+        "optionalAccountStrategy": "programId",
+        "docs": "Testing instructions with accounts only",
+        "accounts": [
+          {
+            "kind": "instructionAccountNode",
+            "identifier": "myAccount",
+            "isWritable": true,
+            "isSigner": false,
+            "isOptional": false
+          }
+        ]
+      },
+      {
+        "kind": "instructionNode",
+        "identifier": "instruction7",
+        "optionalAccountStrategy": "programId",
+        "docs": "Testing instructions with optional accounts only",
+        "accounts": [
+          {
+            "kind": "instructionAccountNode",
+            "identifier": "myAccount",
+            "isWritable": true,
+            "isSigner": false,
+            "isOptional": true
+          }
+        ]
+      }
+    ],
+    "definedTypes": [
+      {
+        "kind": "definedTypeNode",
+        "identifier": "priority",
+        "type": {
+          "kind": "enumTypeNode",
+          "variants": [
+            {
+              "kind": "enumVariantTypeNode",
+              "identifier": "low"
             },
             {
-                "kind": "definedTypeNode",
-                "name": "command",
-                "type": {
-                    "kind": "enumTypeNode",
-                    "variants": [
-                        { "kind": "enumEmptyVariantTypeNode", "name": "quit" },
-                        {
-                            "kind": "enumTupleVariantTypeNode",
-                            "name": "write",
-                            "discriminator": 3,
-                            "tuple": { "kind": "tupleTypeNode", "items": [{ "kind": "numberTypeNode", "format": "u32", "endian": "le" }] }
-                        },
-                        {
-                            "kind": "enumStructVariantTypeNode",
-                            "name": "move",
-                            "discriminator": 5,
-                            "struct": {
-                                "kind": "structTypeNode",
-                                "fields": [{ "kind": "structFieldTypeNode", "name": "x", "type": { "kind": "numberTypeNode", "format": "u32", "endian": "le" } }]
-                            }
-                        }
-                    ],
-                    "size": { "kind": "numberTypeNode", "format": "u8", "endian": "le" }
-                }
+              "kind": "enumVariantTypeNode",
+              "identifier": "medium",
+              "discriminator": 3
+            },
+            {
+              "kind": "enumVariantTypeNode",
+              "identifier": "high",
+              "discriminator": 5
             }
-        ],
-      "errors": [],
-      "name": "dummy",
-      "prefix": "",
-      "publicKey": "Dummy11111111111111111111111111111111111111",
-      "version": "3.0.1",
-      "origin": "shank"
-    },
-    "additionalPrograms": [],
-    "standard": "codama",
-    "version": "1.0.0"
+          ],
+          "size": {
+            "kind": "integerTypeNode",
+            "format": "u8",
+            "endian": "le"
+          }
+        }
+      },
+      {
+        "kind": "definedTypeNode",
+        "identifier": "command",
+        "type": {
+          "kind": "enumTypeNode",
+          "variants": [
+            {
+              "kind": "enumVariantTypeNode",
+              "identifier": "quit"
+            },
+            {
+              "kind": "enumVariantTypeNode",
+              "identifier": "write",
+              "discriminator": 3,
+              "data": {
+                "kind": "tupleTypeNode",
+                "items": [
+                  {
+                    "kind": "integerTypeNode",
+                    "format": "u32",
+                    "endian": "le"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "enumVariantTypeNode",
+              "identifier": "move",
+              "discriminator": 5,
+              "data": {
+                "kind": "structTypeNode",
+                "fields": [
+                  {
+                    "kind": "structFieldTypeNode",
+                    "identifier": "x",
+                    "type": {
+                      "kind": "integerTypeNode",
+                      "format": "u32",
+                      "endian": "le"
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "size": {
+            "kind": "integerTypeNode",
+            "format": "u8",
+            "endian": "le"
+          }
+        }
+      }
+    ]
   }
+}

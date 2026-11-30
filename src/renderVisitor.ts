@@ -1,5 +1,5 @@
 import { logError, logWarn } from '@codama/errors';
-import { deleteDirectory, joinPath, writeRenderMap } from '@codama/renderers-core';
+import { deleteDirectory, joinPath, writeRenderMap } from '@codama/fragments';
 import { rootNodeVisitor, visit } from '@codama/visitors-core';
 import { spawnSync } from 'child_process';
 
