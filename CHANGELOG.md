@@ -1,5 +1,15 @@
 # @codama/renderers-rust
 
+## 3.2.0
+
+### Minor Changes
+
+- [#176](https://github.com/codama-idl/renderers-rust/pull/176) [`f117505`](https://github.com/codama-idl/renderers-rust/commit/f117505f0767541801ad4b19ba253d4639698038) Thanks [@plutohan](https://github.com/plutohan)! - Honor custom variant discriminators when rendering enums. When any variant declares a `discriminator`, the enum is rendered with `#[repr(u8)]`, `#[borsh(use_discriminant = true)]` and an explicit value on every variant (omitted ones fall back to their position), so the generated Borsh layout matches the program instead of numbering variants from zero.
+
+### Patch Changes
+
+- [#87](https://github.com/codama-idl/renderers-rust/pull/87) [`8c7c2e8`](https://github.com/codama-idl/renderers-rust/commit/8c7c2e845893e550e7017be512462d02dffbbe93) Thanks [@piliugin-anton](https://github.com/piliugin-anton)! - Include `num-traits` in the synced `Cargo.toml` whenever `num-derive` is used, since the code derived by `num-derive` depends on it.
+
 ## 3.1.3
 
 ### Patch Changes
