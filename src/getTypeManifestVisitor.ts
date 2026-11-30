@@ -267,6 +267,12 @@ export function getTypeManifestVisitor(options: {
                         throw new Error('Custom enum discriminators are only supported by Borsh on u8-sized enums');
                     }
 
+                    const outOfRange = variantNodes.find(v => v.discriminator !== undefined && v.discriminator > 0xff);
+                    if (outOfRange) {
+                        // TODO: Add to the Rust validator.
+                        throw new Error(`Enum discriminator ${outOfRange.discriminator} does not fit in a u8`);
+                    }
+
                     // Borsh only honors explicit discriminants with `use_discriminant`, and Rust
                     // only allows them on data-carrying enums under an explicit `repr`.
                     const variantNames = variants

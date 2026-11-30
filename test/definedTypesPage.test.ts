@@ -211,3 +211,20 @@ test('it renders enums without custom discriminators as before', () => {
         '= 0,',
     ]);
 });
+
+test('it rejects custom discriminators that do not fit in a u8', () => {
+    // Given a u8-sized enum with a discriminator above 255.
+    const node = programNode({
+        definedTypes: [
+            definedTypeNode({
+                name: 'direction',
+                type: enumTypeNode([enumEmptyVariantTypeNode('up'), enumEmptyVariantTypeNode('down', 256)]),
+            }),
+        ],
+        name: 'splToken',
+        publicKey: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
+    });
+
+    // Then rendering it throws, since the discriminator cannot be encoded.
+    expect(() => visit(node, getRenderMapVisitor())).toThrow('Enum discriminator 256 does not fit in a u8');
+});
