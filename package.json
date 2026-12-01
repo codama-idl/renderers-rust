@@ -52,7 +52,7 @@
         "semver": "^7.7.3"
     },
     "devDependencies": {
-        "@changesets/changelog-github": "^1.0.0",
+        "@changesets/changelog-github": "^2.0.0",
         "@changesets/cli": "^3.0.0",
         "@codama/nodes-from-anchor": "^1.5.3",
         "@codama/release-tools": "github:codama-idl/release-tools#v1.3.1",
