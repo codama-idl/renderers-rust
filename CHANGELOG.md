@@ -1,5 +1,11 @@
 # @codama/renderers-rust
 
+## 4.0.0-rc.1
+
+### Patch Changes
+
+- [#203](https://github.com/codama-idl/renderers-rust/pull/203) [`4c6bb0a`](https://github.com/codama-idl/renderers-rust/commit/4c6bb0a30f8d1ed9d73662897ca4a05adcaacf11) Thanks [@lorisleiva](https://github.com/lorisleiva)! - Ignore injected default values of instruction arguments, such as those `codama upgrade` produces from account bump defaults, instead of failing to render them. These arguments are required, as they were before.
+
 ## 4.0.0-rc.0
 
 ### Major Changes
