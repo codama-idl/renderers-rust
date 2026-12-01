@@ -16,12 +16,9 @@ import {
     InstructionNode,
     isNode,
     isNodeFilter,
-    Node,
     ProgramNode,
     StructFieldTypeNode,
     structTypeNode,
-    VALUE_NODE_KINDS,
-    ValueNode,
 } from '@codama/nodes';
 import {
     extendVisitor,
@@ -48,6 +45,7 @@ import {
     render,
     TraitOptions,
 } from './utils';
+import { isLiteralValueNode } from './utils/valueNodes';
 
 export type GetRenderMapOptions = {
     anchorTraits?: boolean;
@@ -365,14 +363,6 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
                 return next(node);
             }),
     );
-}
-
-/**
- * Whether a default value is a literal the renderer can write, rather than an `injectedValueNode`
- * resolved from the instruction context, e.g. a PDA bump, which the renderer does not resolve.
- */
-export function isLiteralValueNode(node: Node): node is ValueNode {
-    return isNode(node, VALUE_NODE_KINDS) && !isNode(node, 'injectedValueNode');
 }
 
 /**

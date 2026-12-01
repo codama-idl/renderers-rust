@@ -3,10 +3,8 @@ import {
     ConstantDiscriminatorNode,
     DiscriminatorNode,
     FieldDiscriminatorNode,
-    isNode,
     isNodeFilter,
     StructFieldTypeNode,
-    VALUE_NODE_KINDS,
 } from '@codama/nodes';
 import { visit } from '@codama/visitors-core';
 
@@ -14,6 +12,7 @@ import { getTypeManifestVisitor, TypeManifest } from '../getTypeManifestVisitor'
 import { ImportMap } from '../ImportMap';
 import { renderValueNode } from '../renderValueNodeVisitor';
 import { GetImportFromFunction } from './linkOverrides';
+import { isLiteralValueNode } from './valueNodes';
 
 type Fragment = { imports: ImportMap; render: string };
 
@@ -90,12 +89,7 @@ function getFieldDiscriminatorConstant(
 
     // Only discriminators on top-level fields, whose path is the field identifier, get a constant.
     const field = fields.find(f => (f.identifier as string) === discriminatorNode.path);
-    if (
-        !field ||
-        !field.defaultValue ||
-        !isNode(field.defaultValue, VALUE_NODE_KINDS) ||
-        isNode(field.defaultValue, 'injectedValueNode')
-    ) {
+    if (!field || !field.defaultValue || !isLiteralValueNode(field.defaultValue)) {
         return null;
     }
 
