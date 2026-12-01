@@ -90,7 +90,12 @@ function getFieldDiscriminatorConstant(
 
     // Only discriminators on top-level fields, whose path is the field identifier, get a constant.
     const field = fields.find(f => (f.identifier as string) === discriminatorNode.path);
-    if (!field || !field.defaultValue || !isNode(field.defaultValue, VALUE_NODE_KINDS)) {
+    if (
+        !field ||
+        !field.defaultValue ||
+        !isNode(field.defaultValue, VALUE_NODE_KINDS) ||
+        isNode(field.defaultValue, 'injectedValueNode')
+    ) {
         return null;
     }
 

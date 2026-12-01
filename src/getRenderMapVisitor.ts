@@ -16,10 +16,12 @@ import {
     InstructionNode,
     isNode,
     isNodeFilter,
+    Node,
     ProgramNode,
     StructFieldTypeNode,
     structTypeNode,
     VALUE_NODE_KINDS,
+    ValueNode,
 } from '@codama/nodes';
 import {
     extendVisitor,
@@ -206,8 +208,7 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
                             ? manifest.type.slice('Option<'.length, -1)
                             : null;
 
-                        const hasDefaultValue =
-                            !!argument.defaultValue && isNode(argument.defaultValue, VALUE_NODE_KINDS);
+                        const hasDefaultValue = !!argument.defaultValue && isLiteralValueNode(argument.defaultValue);
                         let renderValue: string | null = null;
                         if (hasDefaultValue) {
                             const { imports: argImports, render: value } = renderValueNode(
@@ -364,6 +365,14 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
                 return next(node);
             }),
     );
+}
+
+/**
+ * Whether a default value is a literal the renderer can write, rather than an `injectedValueNode`
+ * resolved from the instruction context, e.g. a PDA bump, which the renderer does not resolve.
+ */
+export function isLiteralValueNode(node: Node): node is ValueNode {
+    return isNode(node, VALUE_NODE_KINDS) && !isNode(node, 'injectedValueNode');
 }
 
 /**
