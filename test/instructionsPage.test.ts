@@ -1,5 +1,14 @@
 import { getFromRenderMap } from '@codama/fragments';
-import { instructionNode, programNode, stringTypeNode, structFieldTypeNode, structTypeNode } from '@codama/nodes';
+import {
+    injectedValueNode,
+    instructionNode,
+    integerTypeNode,
+    programNode,
+    rootNode,
+    stringTypeNode,
+    structFieldTypeNode,
+    structTypeNode,
+} from '@codama/nodes';
 import { visit } from '@codama/visitors-core';
 import { test } from 'vitest';
 
@@ -68,4 +77,33 @@ test('it renders a default impl for instruction data struct', () => {
         `impl Default for MintTokensInstructionData`,
         `fn default(`,
     ]);
+});
+
+test('it treats injected default values as having no default', () => {
+    // Given an instruction whose bump argument defaults to a value injected from the instruction context,
+    // as `codama upgrade` produces for v1 defaults such as `accountBumpValueNode`.
+    const node = rootNode(
+        programNode({
+            identifier: 'addressLookupTable',
+            instructions: [
+                instructionNode({
+                    data: structTypeNode([
+                        structFieldTypeNode({
+                            defaultValue: injectedValueNode({ key: 'bump' }),
+                            identifier: 'bump',
+                            type: integerTypeNode('u8'),
+                        }),
+                    ]),
+                    identifier: 'createLookupTable',
+                }),
+            ],
+            publicKey: 'AddressLookupTab1e1111111111111111111111111',
+        }),
+    );
+
+    // When we render it.
+    const renderMap = visit(node, getRenderMapVisitor());
+
+    // Then the bump is a required argument.
+    codeContains(getFromRenderMap(renderMap, 'instructions/create_lookup_table.rs').content, 'pub bump: u8');
 });

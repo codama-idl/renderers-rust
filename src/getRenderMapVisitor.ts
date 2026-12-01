@@ -19,7 +19,6 @@ import {
     ProgramNode,
     StructFieldTypeNode,
     structTypeNode,
-    VALUE_NODE_KINDS,
 } from '@codama/nodes';
 import {
     extendVisitor,
@@ -46,6 +45,7 @@ import {
     render,
     TraitOptions,
 } from './utils';
+import { isLiteralValueNode } from './utils/valueNodes';
 
 export type GetRenderMapOptions = {
     anchorTraits?: boolean;
@@ -206,8 +206,7 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
                             ? manifest.type.slice('Option<'.length, -1)
                             : null;
 
-                        const hasDefaultValue =
-                            !!argument.defaultValue && isNode(argument.defaultValue, VALUE_NODE_KINDS);
+                        const hasDefaultValue = !!argument.defaultValue && isLiteralValueNode(argument.defaultValue);
                         let renderValue: string | null = null;
                         if (hasDefaultValue) {
                             const { imports: argImports, render: value } = renderValueNode(
