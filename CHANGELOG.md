@@ -1,5 +1,11 @@
 # @codama/renderers-rust
 
+## 4.0.0-rc.2
+
+### Patch Changes
+
+- [#207](https://github.com/codama-idl/renderers-rust/pull/207) [`2f40f74`](https://github.com/codama-idl/renderers-rust/commit/2f40f74094900912886ee93d0dda9e30df9e0a43) Thanks [@lorisleiva](https://github.com/lorisleiva)! - Update the Codama dependencies.
+
 ## 4.0.0-rc.1
 
 ### Patch Changes
