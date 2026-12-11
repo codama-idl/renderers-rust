@@ -100,9 +100,9 @@ impl CreateAccountWithSeedInstructionArgs {
 ///
 /// ### Accounts:
 ///
-///   0. `[writable, signer]` payer
-///   1. `[writable]` new_account
-///   2. `[signer]` base_account
+#[cfg_attr(not(doctest), doc = "  0. `[writable, signer]` payer")]
+#[cfg_attr(not(doctest), doc = "  1. `[writable]` new_account")]
+#[cfg_attr(not(doctest), doc = "  2. `[signer]` base_account")]
 #[derive(Clone, Debug, Default)]
 pub struct CreateAccountWithSeedBuilder {
     payer: Option<solana_address::Address>,

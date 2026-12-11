@@ -10,7 +10,7 @@ import {
 import { visit, Visitor } from '@codama/visitors-core';
 
 import { ImportMap } from './ImportMap';
-import { getBytesFromBytesValueNode, GetImportFromFunction } from './utils';
+import { getBytesFromBytesValueNode, GetImportFromFunction, getStringLiteral } from './utils';
 
 export function renderValueNode(
     value: ValueNode,
@@ -127,7 +127,7 @@ export function renderValueNodeVisitor(
         visitPublicKeyValue(node) {
             return {
                 imports: new ImportMap().add('solana_address'),
-                render: `address!("${node.publicKey}")`,
+                render: `address!(${getStringLiteral(node.publicKey)})`,
             };
         },
         visitSetValue(node) {
@@ -148,7 +148,7 @@ export function renderValueNodeVisitor(
         visitStringValue(node) {
             return {
                 imports: new ImportMap(),
-                render: useStr ? `${JSON.stringify(node.string)}` : `String::from(${JSON.stringify(node.string)})`,
+                render: useStr ? getStringLiteral(node.string) : `String::from(${getStringLiteral(node.string)})`,
             };
         },
         visitStructFieldValue(node) {

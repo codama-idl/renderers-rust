@@ -93,8 +93,8 @@ impl AuthorizeNonceAccountInstructionArgs {
 ///
 /// ### Accounts:
 ///
-///   0. `[writable]` nonce_account
-///   1. `[signer]` nonce_authority
+#[cfg_attr(not(doctest), doc = "  0. `[writable]` nonce_account")]
+#[cfg_attr(not(doctest), doc = "  1. `[signer]` nonce_authority")]
 #[derive(Clone, Debug, Default)]
 pub struct AuthorizeNonceAccountBuilder {
     nonce_account: Option<solana_address::Address>,

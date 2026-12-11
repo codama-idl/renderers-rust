@@ -8,9 +8,10 @@
 use borsh::BorshDeserialize;
 use borsh::BorshSerialize;
 
-/// Inner enum for the MetadataAdditionalFieldRestriction enum.
-/// * Includes - The field must include one of the values in the vector.
-/// * Excludes - The field must not include any of the values in the vector.
+#[cfg_attr(
+    not(doctest),
+    doc = "Inner enum for the MetadataAdditionalFieldRestriction enum.\n* Includes - The field must include one of the values in the vector.\n* Excludes - The field must not include any of the values in the vector."
+)]
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, Eq, PartialEq)]
 pub enum MetadataAdditionalFieldRestriction {
     Includes(Vec<String>),

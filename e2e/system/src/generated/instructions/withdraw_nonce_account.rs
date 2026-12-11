@@ -110,11 +110,17 @@ impl WithdrawNonceAccountInstructionArgs {
 ///
 /// ### Accounts:
 ///
-///   0. `[writable]` nonce_account
-///   1. `[writable]` recipient_account
-///   2. `[optional]` recent_blockhashes_sysvar (default to `SysvarRecentB1ockHashes11111111111111111111`)
-///   3. `[optional]` rent_sysvar (default to `SysvarRent111111111111111111111111111111111`)
-///   4. `[signer]` nonce_authority
+#[cfg_attr(not(doctest), doc = "  0. `[writable]` nonce_account")]
+#[cfg_attr(not(doctest), doc = "  1. `[writable]` recipient_account")]
+#[cfg_attr(
+    not(doctest),
+    doc = "  2. `[optional]` recent_blockhashes_sysvar (default to `SysvarRecentB1ockHashes11111111111111111111`)"
+)]
+#[cfg_attr(
+    not(doctest),
+    doc = "  3. `[optional]` rent_sysvar (default to `SysvarRent111111111111111111111111111111111`)"
+)]
+#[cfg_attr(not(doctest), doc = "  4. `[signer]` nonce_authority")]
 #[derive(Clone, Debug, Default)]
 pub struct WithdrawNonceAccountBuilder {
     nonce_account: Option<solana_address::Address>,
@@ -140,7 +146,10 @@ impl WithdrawNonceAccountBuilder {
         self.recipient_account = Some(recipient_account);
         self
     }
-    /// `[optional account, default to 'SysvarRecentB1ockHashes11111111111111111111']`
+    #[cfg_attr(
+        not(doctest),
+        doc = "`[optional account, default to 'SysvarRecentB1ockHashes11111111111111111111']`"
+    )]
     #[inline(always)]
     pub fn recent_blockhashes_sysvar(
         &mut self,
@@ -149,7 +158,10 @@ impl WithdrawNonceAccountBuilder {
         self.recent_blockhashes_sysvar = Some(recent_blockhashes_sysvar);
         self
     }
-    /// `[optional account, default to 'SysvarRent111111111111111111111111111111111']`
+    #[cfg_attr(
+        not(doctest),
+        doc = "`[optional account, default to 'SysvarRent111111111111111111111111111111111']`"
+    )]
     #[inline(always)]
     pub fn rent_sysvar(&mut self, rent_sysvar: solana_address::Address) -> &mut Self {
         self.rent_sysvar = Some(rent_sysvar);

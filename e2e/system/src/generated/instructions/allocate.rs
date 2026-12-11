@@ -78,7 +78,7 @@ impl AllocateInstructionArgs {
 ///
 /// ### Accounts:
 ///
-///   0. `[writable, signer]` new_account
+#[cfg_attr(not(doctest), doc = "  0. `[writable, signer]` new_account")]
 #[derive(Clone, Debug, Default)]
 pub struct AllocateBuilder {
     new_account: Option<solana_address::Address>,

@@ -9,8 +9,10 @@ use borsh::BorshDeserialize;
 use borsh::BorshSerialize;
 use solana_address::Address;
 
-/// Controls which protocols can interact with the token by
-/// enforcing Allow and Deny lists.
+#[cfg_attr(
+    not(doctest),
+    doc = "Controls which protocols can interact with the token by\nenforcing Allow and Deny lists."
+)]
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, Eq, PartialEq)]
 pub enum CpiRule {
     Allow(Vec<Address>),
