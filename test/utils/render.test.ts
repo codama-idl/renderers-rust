@@ -38,6 +38,8 @@ test.each([
     ['other control characters', '\0\u001b\u007f', '"\\u{0}\\u{1b}\\u{7f}"'],
     ['bidirectional overrides', '\u202eabc', '"\\u{202e}abc"'],
     ['line separators', '\u2028', '"\\u{2028}"'],
+    ['lone surrogates', 'a\uD800b\uDFFF', '"a\\u{d800}b\\u{dfff}"'],
+    ['surrogate pairs as they are', '😀', '"😀"'],
     ['other characters as they are', "It's {fine} 🎉", '"It\'s {fine} 🎉"'],
 ])('it renders %s within Rust string literals', (_, value, expected) => {
     // Given a string, when we render it as a Rust string literal, then it is escaped as Rust expects.
