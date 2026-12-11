@@ -94,8 +94,8 @@ impl AllocateWithSeedInstructionArgs {
 ///
 /// ### Accounts:
 ///
-///   0. `[writable]` new_account
-///   1. `[signer]` base_account
+#[cfg_attr(not(doctest), doc = "  0. `[writable]` new_account")]
+#[cfg_attr(not(doctest), doc = "  1. `[signer]` base_account")]
 #[derive(Clone, Debug, Default)]
 pub struct AllocateWithSeedBuilder {
     new_account: Option<solana_address::Address>,

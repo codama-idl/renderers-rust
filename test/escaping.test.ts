@@ -61,11 +61,11 @@ test('it splits docs on line breaks', () => {
     // When we render it.
     const renderMap = visit(node, getRenderMapVisitor());
 
-    // Then every line of the docs is a doc comment.
+    // Then the docs are a doc attribute hidden from doctests, normalising line breaks.
     const content = getFromRenderMap(renderMap, 'types/config.rs').content;
     codeContains(content, [
-        '/// Config.\n/// fn evil() {}\n',
-        '/// Amount.\n/// fn evil_crlf() {}\n/// fn evil_cr() {}\n',
+        '#[cfg_attr(not(doctest), doc = "Config.\\nfn evil() {}")]',
+        '#[cfg_attr(not(doctest), doc = "Amount.\\nfn evil_crlf() {}\\nfn evil_cr() {}")]',
     ]);
     codeDoesNotContains(content, [/^\s*fn evil/m, '\r']);
 });
@@ -91,7 +91,7 @@ test('it renders error messages as format string literals', () => {
     const content = getFromRenderMap(renderMap, 'errors/my_program.rs').content;
     codeContains(content, [
         '#[error("Vault is paused\\")] VaultPausedInner = 1, }} fn evil() {{}} enum X {{ #[error(\\"paused")]\n    VaultPaused = 0x1770,',
-        '/// 6000 - Vault is paused")] VaultPausedInner = 1, } fn evil() {} enum X { #[error("paused\n',
+        '#[cfg_attr(not(doctest), doc = "6000 - Vault is paused\\")] VaultPausedInner = 1, } fn evil() {} enum X { #[error(\\"paused")]',
     ]);
     codeDoesNotContains(content, ['VaultPausedInner = 1,\n', /^\s*fn evil/m]);
 });
@@ -117,7 +117,7 @@ test('it renders error messages verbatim', () => {
     const content = getFromRenderMap(renderMap, 'errors/my_program.rs').content;
     codeContains(content, [
         '#[error("Expected {{amount}} \\\\ got \\"value\\".\\nfn evil() {{}}\\r\\nDone\\r!")]',
-        '/// 1 - Expected {amount} \\ got "value".\n    /// fn evil() {}\n    /// Done\n    /// !\n',
+        '#[cfg_attr(not(doctest), doc = "1 - Expected {amount} \\\\ got \\"value\\".\\nfn evil() {}\\nDone\\n!")]',
     ]);
     codeDoesNotContains(content, [/^\s*fn evil/m, '\r']);
 });
@@ -155,8 +155,8 @@ test('it renders addresses as string literals', () => {
     const content = getFromRenderMap(renderMap, 'instructions/initialize.rs').content;
     codeContains(content, [
         'self.authority.unwrap_or(solana_address::address!("It\\"s\\nfn evil() {}"))',
-        "/// `[optional account, default to 'It\"s\n/// fn evil() {}']`\n",
-        '///   0. `[optional]` authority (default to `It"s\n/// fn evil() {}`)\n',
+        '#[cfg_attr(not(doctest), doc = "`[optional account, default to \'It\\"s\\nfn evil() {}\']`")]',
+        '#[cfg_attr(not(doctest), doc = "  0. `[optional]` authority (default to `It\\"s\\nfn evil() {}`)")]',
     ]);
     codeDoesNotContains(content, [/^\s*fn evil/m]);
 });
@@ -194,9 +194,11 @@ test('it renders string values as string literals', () => {
     codeContains(getFromRenderMap(renderMap, 'accounts/vault.rs').content, [
         `pub const PREFIX: &'static [u8] = ${literal}.as_bytes();`,
     ]);
+    // And the doc mentioning the default value holds that literal, escaped once more.
+    const docLiteral = literal.replace(/[\\"]/g, c => `\\${c}`);
     codeContains(getFromRenderMap(renderMap, 'instructions/add_memo.rs').content, [
         `self.memo.clone().unwrap_or(String::from(${literal}))`,
-        `/// \`[optional argument, defaults to 'String::from(${literal})']\``,
+        `#[cfg_attr(not(doctest), doc = "\`[optional argument, defaults to 'String::from(${docLiteral})']\`")]`,
     ]);
 });
 
@@ -268,6 +270,11 @@ const invalidNodes: [string, () => Node, (node: never) => Partial<Parameters<typ
         node => ({ errors: [node] }),
     ],
     [
+        'an error code that does not fit in a u32',
+        () => errorNode({ code: 0x1_0000_0000, message: 'Oops', name: 'oops' }),
+        node => ({ errors: [node] }),
+    ],
+    [
         'a fixed size',
         () => fixedSizeTypeNode(stringTypeNode('utf8'), invalid('1]; fn evil() {} type X = [u8; 1')),
         node => ({ definedTypes: [definedTypeNode({ name: 'symbol', type: node })] }),
@@ -316,6 +323,11 @@ const invalidNodes: [string, () => Node, (node: never) => Partial<Parameters<typ
         node => ({ definedTypes: [definedTypeNode({ name: 'state', type: enumTypeNode([node]) })] }),
     ],
     [
+        'a negative enum discriminator',
+        () => enumEmptyVariantTypeNode('paused', -1),
+        node => ({ definedTypes: [definedTypeNode({ name: 'state', type: enumTypeNode([node]) })] }),
+    ],
+    [
         'an account writable flag',
         () => instructionAccountNode({ isSigner: false, isWritable: invalid('false'), name: 'authority' }),
         node => ({ instructions: [instructionNode({ accounts: [node], name: 'initialize' })] }),
@@ -358,6 +370,21 @@ test.each(invalidNodes)('it fails on %s that does not hold a value of its type',
     // Then rendering fails on that node.
     expect(isCodamaError(error, CODAMA_ERROR__RENDERERS__UNSUPPORTED_NODE)).toBe(true);
     expect((error as CodamaError<typeof CODAMA_ERROR__RENDERERS__UNSUPPORTED_NODE>).context.node).toBe(invalidNode);
+});
+
+test('it renders the largest error code that fits in a u32', () => {
+    // Given an error whose code is the largest u32.
+    const node = programNode({
+        errors: [errorNode({ code: 0xffff_ffff, message: 'Oops', name: 'oops' })],
+        name: 'myProgram',
+        publicKey: '1111',
+    });
+
+    // When we render it.
+    const renderMap = visit(node, getRenderMapVisitor());
+
+    // Then the code is rendered as it is.
+    codeContains(getFromRenderMap(renderMap, 'errors/my_program.rs').content, ['Oops = 0xFFFFFFFF,']);
 });
 
 function getRenderError(node: RootNode): unknown {

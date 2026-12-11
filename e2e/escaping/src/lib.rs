@@ -5,6 +5,7 @@ pub use generated::*;
 
 /// The IDL of this crate holds docs, error messages and strings that try to write code
 /// into the generated client. These tests check that they are rendered as they are.
+/// Its docs also hold code blocks that fail `cargo test` if rustdoc runs them as doctests.
 #[cfg(test)]
 mod tests {
     use super::*;

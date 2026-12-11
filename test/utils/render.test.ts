@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { getDocLines, getFormatStringLiteral, getStringLiteral, rustDocblock } from '../../src/utils';
+import { getDocAttribute, getDocLines, getFormatStringLiteral, getStringLiteral, rustDocblock } from '../../src/utils';
 
 test('it splits docs on every kind of line break', () => {
     // Given docs holding LF, CRLF and CR line breaks, and a trailing line break.
@@ -13,15 +13,21 @@ test('it splits docs on every kind of line break', () => {
     expect(lines).toStrictEqual(['One', 'Two', 'Three', 'Four', 'Five']);
 });
 
-test('it renders docblocks with one doc comment per line', () => {
-    // Given docs holding a line break followed by code.
-    const docs = ['Hello\nfn evil() {}'];
+test('it renders docblocks as doc attributes hidden from doctests', () => {
+    // Given docs holding a line break followed by code, and a code block.
+    const docs = ['Hello\nfn evil() {}', '```', 'evil();', '```'];
 
     // When we render them as a docblock.
     const docblock = rustDocblock(docs);
 
-    // Then the code is commented out.
-    expect(docblock).toBe('/// Hello\n/// fn evil() {}\n');
+    // Then they are a single escaped doc attribute that rustdoc does not collect doctests from.
+    expect(docblock).toBe('#[cfg_attr(not(doctest), doc = "Hello\\nfn evil() {}\\n```\\nevil();\\n```")]\n');
+});
+
+test('it renders nothing for empty docs', () => {
+    // Given no docs, when we render them as a doc attribute, then nothing is rendered.
+    expect(getDocAttribute([])).toBe('');
+    expect(rustDocblock(undefined)).toBe('');
 });
 
 test.each([

@@ -1,6 +1,7 @@
-{# Write a docblock from an array of strings. #}
+{# Write a docblock from an array of strings, hidden from doctests since it comes from the IDL. #}
 {% macro docblock(docs) %}
-{% for doc in docs | docLines %}
-/// {{ doc }}
-{% endfor %}
+{% set attribute = docs | docAttribute %}
+{% if attribute %}
+{{ attribute }}
+{% endif %}
 {% endmacro %}

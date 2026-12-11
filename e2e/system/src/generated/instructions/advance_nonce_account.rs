@@ -81,9 +81,12 @@ impl Default for AdvanceNonceAccountInstructionData {
 ///
 /// ### Accounts:
 ///
-///   0. `[writable]` nonce_account
-///   1. `[optional]` recent_blockhashes_sysvar (default to `SysvarRecentB1ockHashes11111111111111111111`)
-///   2. `[signer]` nonce_authority
+#[cfg_attr(not(doctest), doc = "  0. `[writable]` nonce_account")]
+#[cfg_attr(
+    not(doctest),
+    doc = "  1. `[optional]` recent_blockhashes_sysvar (default to `SysvarRecentB1ockHashes11111111111111111111`)"
+)]
+#[cfg_attr(not(doctest), doc = "  2. `[signer]` nonce_authority")]
 #[derive(Clone, Debug, Default)]
 pub struct AdvanceNonceAccountBuilder {
     nonce_account: Option<solana_address::Address>,
@@ -101,7 +104,10 @@ impl AdvanceNonceAccountBuilder {
         self.nonce_account = Some(nonce_account);
         self
     }
-    /// `[optional account, default to 'SysvarRecentB1ockHashes11111111111111111111']`
+    #[cfg_attr(
+        not(doctest),
+        doc = "`[optional account, default to 'SysvarRecentB1ockHashes11111111111111111111']`"
+    )]
     #[inline(always)]
     pub fn recent_blockhashes_sysvar(
         &mut self,

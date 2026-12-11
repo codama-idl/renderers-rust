@@ -10,15 +10,18 @@ use thiserror::Error;
 
 #[derive(Clone, Debug, Eq, Error, FromPrimitive, PartialEq)]
 pub enum EscapingError {
-    /// 6000 - Vault is paused")] VaultPausedInner = 1, } fn evil() {} enum X { #[error("paused
+    #[cfg_attr(
+        not(doctest),
+        doc = "6000 - Vault is paused\")] VaultPausedInner = 1, } fn evil() {} enum X { #[error(\"paused"
+    )]
     #[error(
         "Vault is paused\")] VaultPausedInner = 1, }} fn evil() {{}} enum X {{ #[error(\"paused"
     )]
     VaultPaused = 0x1770,
-    /// 6001 - Expected {amount} \ got "value".
-    /// fn evil_message() {}
-    /// On a new line
-    /// and a carriage return
+    #[cfg_attr(
+        not(doctest),
+        doc = "6001 - Expected {amount} \\ got \"value\".\nfn evil_message() {}\nOn a new line\nand a carriage return"
+    )]
     #[error("Expected {{amount}} \\ got \"value\".\nfn evil_message() {{}}\r\nOn a new line\rand a carriage return")]
     InvalidAmount = 0x1771,
 }

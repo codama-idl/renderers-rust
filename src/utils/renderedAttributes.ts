@@ -3,8 +3,8 @@ import type { Node, NodeKind } from '@codama/nodes';
 
 type AttributeRule = (value: unknown) => boolean;
 
-const isInteger: AttributeRule = value => Number.isSafeInteger(value);
 const isNonNegativeInteger: AttributeRule = value => Number.isSafeInteger(value) && (value as number) >= 0;
+const isU32: AttributeRule = value => isNonNegativeInteger(value) && (value as number) <= 0xffff_ffff;
 const isNumber: AttributeRule = value => typeof value === 'number' && Number.isFinite(value);
 const isBoolean: AttributeRule = value => typeof value === 'boolean';
 const isBooleanOrEither: AttributeRule = value => typeof value === 'boolean' || value === 'either';
@@ -26,10 +26,10 @@ const NUMBER_FORMATS = ['f32', 'f64', 'i8', 'i16', 'i32', 'i64', 'i128', 'shortU
 const ATTRIBUTE_RULES: Partial<Record<NodeKind, Record<string, AttributeRule>>> = {
     accountNode: { size: isNonNegativeInteger },
     booleanValueNode: { boolean: isBoolean },
-    enumEmptyVariantTypeNode: { discriminator: isInteger },
-    enumStructVariantTypeNode: { discriminator: isInteger },
-    enumTupleVariantTypeNode: { discriminator: isInteger },
-    errorNode: { code: isNonNegativeInteger },
+    enumEmptyVariantTypeNode: { discriminator: isNonNegativeInteger },
+    enumStructVariantTypeNode: { discriminator: isNonNegativeInteger },
+    enumTupleVariantTypeNode: { discriminator: isNonNegativeInteger },
+    errorNode: { code: isU32 },
     fixedCountNode: { value: isNonNegativeInteger },
     fixedSizeTypeNode: { size: isNonNegativeInteger },
     instructionAccountNode: { isOptional: isBoolean, isSigner: isBooleanOrEither, isWritable: isBoolean },

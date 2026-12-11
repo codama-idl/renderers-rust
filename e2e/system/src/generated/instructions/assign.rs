@@ -79,7 +79,7 @@ impl AssignInstructionArgs {
 ///
 /// ### Accounts:
 ///
-///   0. `[writable, signer]` account
+#[cfg_attr(not(doctest), doc = "  0. `[writable, signer]` account")]
 #[derive(Clone, Debug, Default)]
 pub struct AssignBuilder {
     account: Option<solana_address::Address>,

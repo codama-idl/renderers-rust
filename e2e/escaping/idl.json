@@ -13,7 +13,10 @@
                 "name": "vault",
                 "size": 32,
                 "docs": [
-                    "A vault.\nfn evil_account_doc() {}"
+                    "A vault.\nfn evil_account_doc() {}",
+                    "```\ncompile_error!(\"Docs from the IDL ran as a doctest\");\n```",
+                    "",
+                    "    compile_error!(\"Indented docs from the IDL ran as a doctest\");"
                 ],
                 "data": {
                     "kind": "structTypeNode",

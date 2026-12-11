@@ -9,14 +9,16 @@ use borsh::BorshDeserialize;
 use borsh::BorshSerialize;
 use solana_address::Address;
 
-/// A vault.
-/// fn evil_account_doc() {}
-
+#[cfg_attr(
+    not(doctest),
+    doc = "A vault.\nfn evil_account_doc() {}\n```\ncompile_error!(\"Docs from the IDL ran as a doctest\");\n```\n\n    compile_error!(\"Indented docs from the IDL ran as a doctest\");"
+)]
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, Eq, PartialEq)]
 pub struct Vault {
-    /// The authority.
-    /// fn evil_field_doc() {}
-    /// fn evil_cr_doc() {}
+    #[cfg_attr(
+        not(doctest),
+        doc = "The authority.\nfn evil_field_doc() {}\nfn evil_cr_doc() {}"
+    )]
     pub authority: Address,
 }
 

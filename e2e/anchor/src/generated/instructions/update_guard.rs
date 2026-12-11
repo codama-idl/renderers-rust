@@ -114,12 +114,18 @@ impl UpdateGuardInstructionArgs {
 ///
 /// ### Accounts:
 ///
-///   0. `[writable]` guard
-///   1. `[]` mint
-///   2. `[]` token_account
-///   3. `[signer]` guard_authority
-///   4. `[optional]` token_program (default to `TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb`)
-///   5. `[optional]` system_program (default to `11111111111111111111111111111111`)
+#[cfg_attr(not(doctest), doc = "  0. `[writable]` guard")]
+#[cfg_attr(not(doctest), doc = "  1. `[]` mint")]
+#[cfg_attr(not(doctest), doc = "  2. `[]` token_account")]
+#[cfg_attr(not(doctest), doc = "  3. `[signer]` guard_authority")]
+#[cfg_attr(
+    not(doctest),
+    doc = "  4. `[optional]` token_program (default to `TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb`)"
+)]
+#[cfg_attr(
+    not(doctest),
+    doc = "  5. `[optional]` system_program (default to `11111111111111111111111111111111`)"
+)]
 #[derive(Clone, Debug, Default)]
 pub struct UpdateGuardBuilder {
     guard: Option<solana_address::Address>,
@@ -158,13 +164,19 @@ impl UpdateGuardBuilder {
         self.guard_authority = Some(guard_authority);
         self
     }
-    /// `[optional account, default to 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']`
+    #[cfg_attr(
+        not(doctest),
+        doc = "`[optional account, default to 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']`"
+    )]
     #[inline(always)]
     pub fn token_program(&mut self, token_program: solana_address::Address) -> &mut Self {
         self.token_program = Some(token_program);
         self
     }
-    /// `[optional account, default to '11111111111111111111111111111111']`
+    #[cfg_attr(
+        not(doctest),
+        doc = "`[optional account, default to '11111111111111111111111111111111']`"
+    )]
     #[inline(always)]
     pub fn system_program(&mut self, system_program: solana_address::Address) -> &mut Self {
         self.system_program = Some(system_program);

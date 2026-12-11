@@ -8,8 +8,7 @@
 use borsh::BorshDeserialize;
 use borsh::BorshSerialize;
 
-/// Config.
-/// fn evil_type_doc() {}
+#[cfg_attr(not(doctest), doc = "Config.\nfn evil_type_doc() {}")]
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, Eq, PartialEq)]
 pub struct Config {
     pub max_amount: u64,

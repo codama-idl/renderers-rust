@@ -5,15 +5,32 @@ import { camelCase, DocsInput, kebabCase, parseDocs, pascalCase, snakeCase, titl
 import nunjucks, { ConfigureOptions as NunJucksOptions } from 'nunjucks';
 
 export function rustDocblock(docs: DocsInput | undefined): string {
-    const lines = getDocLines(docs).map(line => `/// ${line}`);
-    if (lines.length <= 0) return '';
-    return `${lines.join('\n')}\n`;
+    const attribute = getDocAttribute(docs);
+    return attribute ? `${attribute}\n` : '';
 }
 
 /**
- * The lines of the given documentation, splitting items on line breaks, so that docs
- * from the IDL cannot end their `///` comments and write code. Carriage returns are line
- * breaks too since Rust rejects them within doc comments.
+ * Renders documentation from the IDL as a `doc` attribute that rustdoc does not collect
+ * doctests from, or an empty string when there is nothing to document.
+ *
+ * Docs come from the IDL, so code blocks within them must not run as doctests when the
+ * crate holding the generated client is tested. The attribute is still applied when
+ * building documentation, so docs remain visible to `cargo doc` and editors.
+ *
+ * @example
+ * ```ts
+ * getDocAttribute(['Hello', 'World']); // #[cfg_attr(not(doctest), doc = "Hello\nWorld")]
+ * ```
+ */
+export function getDocAttribute(docs: DocsInput | undefined): string {
+    const lines = getDocLines(docs);
+    if (lines.length <= 0) return '';
+    return `#[cfg_attr(not(doctest), doc = ${getStringLiteral(lines.join('\n'))})]`;
+}
+
+/**
+ * The lines of the given documentation, splitting items on line breaks. Carriage returns
+ * are line breaks too, so that every kind of line break renders the same.
  *
  * @example
  * ```ts
@@ -80,7 +97,7 @@ export const render = (template: string, context?: object, options?: NunJucksOpt
     env.addFilter('kebabCase', kebabCase);
     env.addFilter('titleCase', titleCase);
     env.addFilter('rustDocblock', rustDocblock);
-    env.addFilter('docLines', getDocLines);
+    env.addFilter('docAttribute', getDocAttribute);
     env.addFilter('stringLiteral', getStringLiteral);
     env.addFilter('formatStringLiteral', getFormatStringLiteral);
     // Returns whether or not the provided traits are implemented on the type.

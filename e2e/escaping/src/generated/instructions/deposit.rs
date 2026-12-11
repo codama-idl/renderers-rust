@@ -11,8 +11,7 @@ use borsh::BorshSerialize;
 /// Accounts.
 #[derive(Debug)]
 pub struct Deposit {
-    /// The vault.
-    /// fn evil_account_meta_doc() {}
+    #[cfg_attr(not(doctest), doc = "The vault.\nfn evil_account_meta_doc() {}")]
     pub vault: solana_address::Address,
 
     pub token_program: solana_address::Address,
@@ -82,8 +81,11 @@ impl DepositInstructionArgs {
 ///
 /// ### Accounts:
 ///
-///   0. `[writable]` vault
-///   1. `[optional]` token_program (default to `TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA`)
+#[cfg_attr(not(doctest), doc = "  0. `[writable]` vault")]
+#[cfg_attr(
+    not(doctest),
+    doc = "  1. `[optional]` token_program (default to `TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA`)"
+)]
 #[derive(Clone, Debug, Default)]
 pub struct DepositBuilder {
     vault: Option<solana_address::Address>,
@@ -96,20 +98,25 @@ impl DepositBuilder {
     pub fn new() -> Self {
         Self::default()
     }
-    /// The vault.
-    /// fn evil_account_meta_doc() {}
+    #[cfg_attr(not(doctest), doc = "The vault.\nfn evil_account_meta_doc() {}")]
     #[inline(always)]
     pub fn vault(&mut self, vault: solana_address::Address) -> &mut Self {
         self.vault = Some(vault);
         self
     }
-    /// `[optional account, default to 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA']`
+    #[cfg_attr(
+        not(doctest),
+        doc = "`[optional account, default to 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA']`"
+    )]
     #[inline(always)]
     pub fn token_program(&mut self, token_program: solana_address::Address) -> &mut Self {
         self.token_program = Some(token_program);
         self
     }
-    /// `[optional argument, defaults to 'String::from("He said \"hi\" \\ {x}\nfn evil_string() {}\r\t\u{0}\u{1b}\u{202e}")']`
+    #[cfg_attr(
+        not(doctest),
+        doc = "`[optional argument, defaults to 'String::from(\"He said \\\"hi\\\" \\\\ {x}\\nfn evil_string() {}\\r\\t\\u{0}\\u{1b}\\u{202e}\")']`"
+    )]
     #[inline(always)]
     pub fn memo(&mut self, memo: String) -> &mut Self {
         self.memo = Some(memo);
@@ -150,8 +157,7 @@ impl DepositBuilder {
 
 /// `deposit` CPI accounts.
 pub struct DepositCpiAccounts<'a, 'b> {
-    /// The vault.
-    /// fn evil_account_meta_doc() {}
+    #[cfg_attr(not(doctest), doc = "The vault.\nfn evil_account_meta_doc() {}")]
     pub vault: &'b solana_account_info::AccountInfo<'a>,
 
     pub token_program: &'b solana_account_info::AccountInfo<'a>,
@@ -161,8 +167,7 @@ pub struct DepositCpiAccounts<'a, 'b> {
 pub struct DepositCpi<'a, 'b> {
     /// The program to invoke.
     pub __program: &'b solana_account_info::AccountInfo<'a>,
-    /// The vault.
-    /// fn evil_account_meta_doc() {}
+    #[cfg_attr(not(doctest), doc = "The vault.\nfn evil_account_meta_doc() {}")]
     pub vault: &'b solana_account_info::AccountInfo<'a>,
 
     pub token_program: &'b solana_account_info::AccountInfo<'a>,
@@ -266,8 +271,7 @@ impl<'a, 'b> DepositCpiBuilder<'a, 'b> {
         });
         Self { instruction }
     }
-    /// The vault.
-    /// fn evil_account_meta_doc() {}
+    #[cfg_attr(not(doctest), doc = "The vault.\nfn evil_account_meta_doc() {}")]
     #[inline(always)]
     pub fn vault(&mut self, vault: &'b solana_account_info::AccountInfo<'a>) -> &mut Self {
         self.instruction.vault = Some(vault);
@@ -281,7 +285,10 @@ impl<'a, 'b> DepositCpiBuilder<'a, 'b> {
         self.instruction.token_program = Some(token_program);
         self
     }
-    /// `[optional argument, defaults to 'String::from("He said \"hi\" \\ {x}\nfn evil_string() {}\r\t\u{0}\u{1b}\u{202e}")']`
+    #[cfg_attr(
+        not(doctest),
+        doc = "`[optional argument, defaults to 'String::from(\"He said \\\"hi\\\" \\\\ {x}\\nfn evil_string() {}\\r\\t\\u{0}\\u{1b}\\u{202e}\")']`"
+    )]
     #[inline(always)]
     pub fn memo(&mut self, memo: String) -> &mut Self {
         self.instruction.memo = Some(memo);
