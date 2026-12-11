@@ -56,13 +56,16 @@ export function rustDocblock(docs: TextNode | string | undefined): string {
  * rather than `\u001b`. Format characters, such as bidirectional overrides, are escaped
  * too, since Rust rejects some of them within literals.
  *
+ * Lone surrogates have no Rust representation, so they are escaped as `\u{d800}`-style
+ * escapes that the Rust compiler rejects, rather than being silently replaced.
+ *
  * @example
  * ```ts
  * getStringLiteral('Say "hi"'); // "Say \"hi\""
  * ```
  */
 export function getStringLiteral(value: string): string {
-    const escaped = value.replace(/[\\"]|[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, char => {
+    const escaped = value.replace(/[\\"]|[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/gu, char => {
         switch (char) {
             case '\\':
             case '"':
