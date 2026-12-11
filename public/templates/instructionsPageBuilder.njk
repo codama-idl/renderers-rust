@@ -13,8 +13,11 @@
   {% if account.isOptional or account.defaultValue.kind === 'publicKeyValueNode' %}
     {% set modifiers = modifiers + ', optional' if modifiers.length > 0 else 'optional' %}
   {% endif %}
-  {{ '///   ' + loop.index0 + '. `[' + modifiers + ']` ' + account.name | snakeCase }}
-  {{- " (default to `" + account.defaultValue.publicKey + "`)" if account.defaultValue.kind === 'publicKeyValueNode' }}
+  {% set line = '  ' + loop.index0 + '. `[' + modifiers + ']` ' + account.name | snakeCase %}
+  {% if account.defaultValue.kind === 'publicKeyValueNode' %}
+    {% set line = line + ' (default to `' + account.defaultValue.publicKey + '`)' %}
+  {% endif %}
+  {{ macros.docblock([line]) -}}
 {% endfor %}
 #[derive(Clone, Debug, Default)]
 pub struct {{ instruction.name | pascalCase }}Builder {
@@ -41,7 +44,7 @@ impl {{ instruction.name | pascalCase }}Builder {
     {% if account.isOptional %}
       {{ '/// `[optional account]`\n' -}}
     {% else %}
-      {{ "/// `[optional account, default to '" + account.defaultValue.publicKey + "']`\n" if account.defaultValue.kind === 'publicKeyValueNode' -}}
+      {{ macros.docblock(["`[optional account, default to '" + account.defaultValue.publicKey + "']`"]) if account.defaultValue.kind === 'publicKeyValueNode' -}}
     {% endif %}
     {{- macros.docblock(account.docs) -}}
     #[inline(always)]
@@ -69,7 +72,7 @@ impl {{ instruction.name | pascalCase }}Builder {
   {% for arg in instructionArgs %}
     {% if not arg.default %}
       {{ '/// `[optional argument]`\n' if arg.innerOptionType }}
-      {{- "/// `[optional argument, defaults to '" + arg.value + "']`\n" if not arg.innerOptionType and arg.value -}}
+      {{- macros.docblock(["`[optional argument, defaults to '" + arg.value + "']`"]) if not arg.innerOptionType and arg.value -}}
       {{- macros.docblock(arg.docs) -}}
       #[inline(always)]
       pub fn {{ arg.name | snakeCase }}(&mut self, {{ arg.name | snakeCase }}: {{ arg.innerOptionType or arg.type }}) -> &mut Self {
@@ -99,7 +102,7 @@ impl {{ instruction.name | pascalCase }}Builder {
           {% elif account.defaultValue.kind === 'programId' %}
             {{ account.name | snakeCase }}: self.{{ account.name | snakeCase }}, {# Program ID set on the instruction creation. #}
           {% elif account.defaultValue.kind === 'publicKeyValueNode' %}
-            {{ account.name | snakeCase }}: self.{{ account.name | snakeCase }}.unwrap_or(solana_address::address!("{{ account.defaultValue.publicKey }}")),
+            {{ account.name | snakeCase }}: self.{{ account.name | snakeCase }}.unwrap_or(solana_address::address!({{ account.defaultValue.publicKey | stringLiteral }})),
           {% else %}
             {{ account.name | snakeCase }}: self.{{ account.name | snakeCase }}.expect("{{ account.name | snakeCase }} is not set"),
           {% endif %}
