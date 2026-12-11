@@ -98,9 +98,9 @@ impl TransferSolWithSeedInstructionArgs {
 ///
 /// ### Accounts:
 ///
-///   0. `[writable]` source
-///   1. `[signer]` base_account
-///   2. `[writable]` destination
+#[cfg_attr(not(doctest), doc = "  0. `[writable]` source")]
+#[cfg_attr(not(doctest), doc = "  1. `[signer]` base_account")]
+#[cfg_attr(not(doctest), doc = "  2. `[writable]` destination")]
 #[derive(Clone, Debug, Default)]
 pub struct TransferSolWithSeedBuilder {
     source: Option<solana_address::Address>,

@@ -69,7 +69,7 @@ impl Default for UpgradeNonceAccountInstructionData {
 ///
 /// ### Accounts:
 ///
-///   0. `[writable]` nonce_account
+#[cfg_attr(not(doctest), doc = "  0. `[writable]` nonce_account")]
 #[derive(Clone, Debug, Default)]
 pub struct UpgradeNonceAccountBuilder {
     nonce_account: Option<solana_address::Address>,

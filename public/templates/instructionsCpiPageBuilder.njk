@@ -64,7 +64,7 @@ impl<'a, 'b> {{ instruction.name | pascalCase }}CpiBuilder<'a, 'b> {
   {% for arg in instructionArgs %}
     {% if not arg.default %}
       {{'/// `[optional argument]`\n' if arg.innerOptionType }}
-      {{- "/// `[optional argument, defaults to '" + arg.value + "']`\n" if not arg.innerOptionType and arg.value -}}
+      {{- macros.docblock(["`[optional argument, defaults to '" + arg.value + "']`"]) if not arg.innerOptionType and arg.value -}}
       {{- macros.docblock(arg.docs) -}}
       #[inline(always)]
       pub fn {{ arg.name | snakeCase }}(&mut self, {{ arg.name | snakeCase }}: {{ arg.innerOptionType or arg.type }}) -> &mut Self {

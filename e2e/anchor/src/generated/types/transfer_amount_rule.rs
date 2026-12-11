@@ -8,8 +8,10 @@
 use borsh::BorshDeserialize;
 use borsh::BorshSerialize;
 
-/// Enforces rules on the amount of tokens being transferred.
-/// The rules can be above, below, equal to, or within a range.
+#[cfg_attr(
+    not(doctest),
+    doc = "Enforces rules on the amount of tokens being transferred.\nThe rules can be above, below, equal to, or within a range."
+)]
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, Eq, PartialEq)]
 pub enum TransferAmountRule {
     Above(u64),

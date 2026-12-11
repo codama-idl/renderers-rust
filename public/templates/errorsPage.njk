@@ -8,8 +8,8 @@ use thiserror::Error;
 #[derive(Clone, Debug, Eq, Error, FromPrimitive, PartialEq)]
 pub enum {{ program.name | pascalCase }}Error {
 {% for error in errors | sort(false, false, 'code') %}
-    /// {{ error.code }} - {{ error.message }}
-    #[error("{{ error.message }}")]
+    {{ [error.code + ' - ' + error.message] | docAttribute }}
+    #[error({{ error.message | formatStringLiteral }})]
     {{ error.name | pascalCase }} = 0x{{ error.code.toString(16) | upper }},
 {% endfor %}
 }

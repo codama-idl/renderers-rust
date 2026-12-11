@@ -10,28 +10,34 @@ use thiserror::Error;
 
 #[derive(Clone, Debug, Eq, Error, FromPrimitive, PartialEq)]
 pub enum WenTransferGuardError {
-    /// 6000 - Cpi Rule Enforcement Failed
+    #[cfg_attr(not(doctest), doc = "6000 - Cpi Rule Enforcement Failed")]
     #[error("Cpi Rule Enforcement Failed")]
     CpiRuleEnforcementFailed = 0x1770,
-    /// 6001 - Transfer Amount Rule Enforce Failed
+    #[cfg_attr(not(doctest), doc = "6001 - Transfer Amount Rule Enforce Failed")]
     #[error("Transfer Amount Rule Enforce Failed")]
     TransferAmountRuleEnforceFailed = 0x1771,
-    /// 6002 - Metadata Field Does Not Exist
+    #[cfg_attr(not(doctest), doc = "6002 - Metadata Field Does Not Exist")]
     #[error("Metadata Field Does Not Exist")]
     MetadataFieldDoesNotExist = 0x1772,
-    /// 6003 - Metadata Field Does Not Pass
+    #[cfg_attr(not(doctest), doc = "6003 - Metadata Field Does Not Pass")]
     #[error("Metadata Field Does Not Pass")]
     MetadataFieldDoesNotPass = 0x1773,
-    /// 6004 - Guard token amount should be at least 1
+    #[cfg_attr(not(doctest), doc = "6004 - Guard token amount should be at least 1")]
     #[error("Guard token amount should be at least 1")]
     GuardTokenAmountShouldBeAtLeastOne = 0x1774,
-    /// 6005 - Not owned by token 2022 program
+    #[cfg_attr(not(doctest), doc = "6005 - Not owned by token 2022 program")]
     #[error("Not owned by token 2022 program")]
     NotOwnedByToken2022Program = 0x1775,
-    /// 6006 - Must be initialized by Transfer Hook Authority
+    #[cfg_attr(
+        not(doctest),
+        doc = "6006 - Must be initialized by Transfer Hook Authority"
+    )]
     #[error("Must be initialized by Transfer Hook Authority")]
     MustBeInitializedByTransferHookAuthority = 0x1776,
-    /// 6007 - Mint's assigned Transfer Hook Program is not this one
+    #[cfg_attr(
+        not(doctest),
+        doc = "6007 - Mint's assigned Transfer Hook Program is not this one"
+    )]
     #[error("Mint's assigned Transfer Hook Program is not this one")]
     MintAssignedTransferHookProgramIsNotThisOne = 0x1777,
 }

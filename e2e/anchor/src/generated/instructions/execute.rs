@@ -117,13 +117,16 @@ impl ExecuteInstructionArgs {
 ///
 /// ### Accounts:
 ///
-///   0. `[]` source_account
-///   1. `[]` mint
-///   2. `[]` destination_account
-///   3. `[]` owner_delegate
-///   4. `[]` extra_metas_account
-///   5. `[]` guard
-///   6. `[optional]` instruction_sysvar_account (default to `Sysvar1nstructions1111111111111111111111111`)
+#[cfg_attr(not(doctest), doc = "  0. `[]` source_account")]
+#[cfg_attr(not(doctest), doc = "  1. `[]` mint")]
+#[cfg_attr(not(doctest), doc = "  2. `[]` destination_account")]
+#[cfg_attr(not(doctest), doc = "  3. `[]` owner_delegate")]
+#[cfg_attr(not(doctest), doc = "  4. `[]` extra_metas_account")]
+#[cfg_attr(not(doctest), doc = "  5. `[]` guard")]
+#[cfg_attr(
+    not(doctest),
+    doc = "  6. `[optional]` instruction_sysvar_account (default to `Sysvar1nstructions1111111111111111111111111`)"
+)]
 #[derive(Clone, Debug, Default)]
 pub struct ExecuteBuilder {
     source_account: Option<solana_address::Address>,
@@ -177,7 +180,10 @@ impl ExecuteBuilder {
         self.guard = Some(guard);
         self
     }
-    /// `[optional account, default to 'Sysvar1nstructions1111111111111111111111111']`
+    #[cfg_attr(
+        not(doctest),
+        doc = "`[optional account, default to 'Sysvar1nstructions1111111111111111111111111']`"
+    )]
     #[inline(always)]
     pub fn instruction_sysvar_account(
         &mut self,

@@ -90,8 +90,8 @@ impl AssignWithSeedInstructionArgs {
 ///
 /// ### Accounts:
 ///
-///   0. `[writable]` account
-///   1. `[signer]` base_account
+#[cfg_attr(not(doctest), doc = "  0. `[writable]` account")]
+#[cfg_attr(not(doctest), doc = "  1. `[signer]` base_account")]
 #[derive(Clone, Debug, Default)]
 pub struct AssignWithSeedBuilder {
     account: Option<solana_address::Address>,

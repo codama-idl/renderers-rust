@@ -9,8 +9,10 @@ use crate::generated::types::MetadataAdditionalFieldRestriction;
 use borsh::BorshDeserialize;
 use borsh::BorshSerialize;
 
-/// Enforces rules on a single additional field in the mint metadata.
-/// The field must exist and the value must pass the restriction.
+#[cfg_attr(
+    not(doctest),
+    doc = "Enforces rules on a single additional field in the mint metadata.\nThe field must exist and the value must pass the restriction."
+)]
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, Eq, PartialEq)]
 pub struct MetadataAdditionalFieldRule {
     pub field: String,

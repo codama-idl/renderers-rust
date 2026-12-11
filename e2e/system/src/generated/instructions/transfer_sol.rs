@@ -84,8 +84,8 @@ impl TransferSolInstructionArgs {
 ///
 /// ### Accounts:
 ///
-///   0. `[writable, signer]` source
-///   1. `[writable]` destination
+#[cfg_attr(not(doctest), doc = "  0. `[writable, signer]` source")]
+#[cfg_attr(not(doctest), doc = "  1. `[writable]` destination")]
 #[derive(Clone, Debug, Default)]
 pub struct TransferSolBuilder {
     source: Option<solana_address::Address>,

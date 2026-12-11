@@ -1,0 +1,165 @@
+{
+    "kind": "rootNode",
+    "standard": "codama",
+    "version": "1.9.2",
+    "program": {
+        "kind": "programNode",
+        "name": "escaping",
+        "publicKey": "Escape1111111111111111111111111111111111111",
+        "version": "0.0.0",
+        "accounts": [
+            {
+                "kind": "accountNode",
+                "name": "vault",
+                "size": 32,
+                "docs": [
+                    "A vault.\nfn evil_account_doc() {}",
+                    "```\ncompile_error!(\"Docs from the IDL ran as a doctest\");\n```",
+                    "",
+                    "    compile_error!(\"Indented docs from the IDL ran as a doctest\");"
+                ],
+                "data": {
+                    "kind": "structTypeNode",
+                    "fields": [
+                        {
+                            "kind": "structFieldTypeNode",
+                            "name": "authority",
+                            "docs": [
+                                "The authority.\r\nfn evil_field_doc() {}\rfn evil_cr_doc() {}"
+                            ],
+                            "type": {
+                                "kind": "publicKeyTypeNode"
+                            }
+                        }
+                    ]
+                },
+                "pda": {
+                    "kind": "pdaLinkNode",
+                    "name": "vault"
+                }
+            }
+        ],
+        "instructions": [
+            {
+                "kind": "instructionNode",
+                "name": "deposit",
+                "docs": [
+                    "Deposits.\nfn evil_instruction_doc() {}"
+                ],
+                "optionalAccountStrategy": "programId",
+                "accounts": [
+                    {
+                        "kind": "instructionAccountNode",
+                        "name": "vault",
+                        "isWritable": true,
+                        "isSigner": false,
+                        "isOptional": false,
+                        "docs": [
+                            "The vault.\nfn evil_account_meta_doc() {}"
+                        ]
+                    },
+                    {
+                        "kind": "instructionAccountNode",
+                        "name": "tokenProgram",
+                        "isWritable": false,
+                        "isSigner": false,
+                        "isOptional": false,
+                        "defaultValue": {
+                            "kind": "publicKeyValueNode",
+                            "publicKey": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+                        }
+                    }
+                ],
+                "arguments": [
+                    {
+                        "kind": "instructionArgumentNode",
+                        "name": "memo",
+                        "defaultValueStrategy": "optional",
+                        "docs": [
+                            "The memo.\nfn evil_argument_doc() {}"
+                        ],
+                        "type": {
+                            "kind": "sizePrefixTypeNode",
+                            "type": {
+                                "kind": "stringTypeNode",
+                                "encoding": "utf8"
+                            },
+                            "prefix": {
+                                "kind": "numberTypeNode",
+                                "format": "u32",
+                                "endian": "le"
+                            }
+                        },
+                        "defaultValue": {
+                            "kind": "stringValueNode",
+                            "string": "He said \"hi\" \\ {x}\nfn evil_string() {}\r\t\u0000\u001b‮"
+                        }
+                    }
+                ]
+            }
+        ],
+        "definedTypes": [
+            {
+                "kind": "definedTypeNode",
+                "name": "config",
+                "docs": [
+                    "Config.\nfn evil_type_doc() {}"
+                ],
+                "type": {
+                    "kind": "structTypeNode",
+                    "fields": [
+                        {
+                            "kind": "structFieldTypeNode",
+                            "name": "maxAmount",
+                            "type": {
+                                "kind": "numberTypeNode",
+                                "format": "u64",
+                                "endian": "le"
+                            }
+                        }
+                    ]
+                }
+            }
+        ],
+        "pdas": [
+            {
+                "kind": "pdaNode",
+                "name": "vault",
+                "seeds": [
+                    {
+                        "kind": "constantPdaSeedNode",
+                        "type": {
+                            "kind": "stringTypeNode",
+                            "encoding": "utf8"
+                        },
+                        "value": {
+                            "kind": "stringValueNode",
+                            "string": "vault\"); fn evil_seed() {} const _: &str = (\""
+                        }
+                    },
+                    {
+                        "kind": "variablePdaSeedNode",
+                        "name": "authority",
+                        "type": {
+                            "kind": "publicKeyTypeNode"
+                        }
+                    }
+                ]
+            }
+        ],
+        "errors": [
+            {
+                "kind": "errorNode",
+                "name": "vaultPaused",
+                "code": 6000,
+                "message": "Vault is paused\")] VaultPausedInner = 1, } fn evil() {} enum X { #[error(\"paused"
+            },
+            {
+                "kind": "errorNode",
+                "name": "invalidAmount",
+                "code": 6001,
+                "message": "Expected {amount} \\ got \"value\".\nfn evil_message() {}\r\nOn a new line\rand a carriage return"
+            }
+        ]
+    }
+}
