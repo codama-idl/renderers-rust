@@ -84,7 +84,7 @@ impl Instruction5Builder {
     pub fn new() -> Self {
         Self::default()
     }
-    /// `[optional argument, defaults to '42']`
+    #[cfg_attr(not(doctest), doc = "`[optional argument, defaults to '42']`")]
     #[inline(always)]
     pub fn my_argument(&mut self, my_argument: u64) -> &mut Self {
         self.my_argument = Some(my_argument);
@@ -206,7 +206,7 @@ impl<'a, 'b> Instruction5CpiBuilder<'a, 'b> {
         });
         Self { instruction }
     }
-    /// `[optional argument, defaults to '42']`
+    #[cfg_attr(not(doctest), doc = "`[optional argument, defaults to '42']`")]
     #[inline(always)]
     pub fn my_argument(&mut self, my_argument: u64) -> &mut Self {
         self.instruction.my_argument = Some(my_argument);

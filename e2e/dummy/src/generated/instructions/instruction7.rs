@@ -67,7 +67,7 @@ impl Default for Instruction7InstructionData {
 ///
 /// ### Accounts:
 ///
-///   0. `[writable, optional]` my_account
+#[cfg_attr(not(doctest), doc = "  0. `[writable, optional]` my_account")]
 #[derive(Clone, Debug, Default)]
 pub struct Instruction7Builder {
     my_account: Option<solana_address::Address>,

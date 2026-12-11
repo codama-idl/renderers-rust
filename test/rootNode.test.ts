@@ -68,9 +68,9 @@ test('it renders names, docs and enum variant data of the Codama v2 standard', (
     // When we render it.
     const renderMap = visit(node, getRenderMapVisitor());
 
-    // Then names are cased, docs are split into lines and the bare data becomes a tuple variant.
+    // Then names are cased, docs keep their lines and the bare data becomes a tuple variant.
     codeContains(getFromRenderMap(renderMap, 'types/payment_amount.rs').content, [
-        '/// The amount to send.\n/// In lamports.',
+        '#[cfg_attr(not(doctest), doc = "The amount to send.\\nIn lamports.")]',
         'pub enum PaymentAmount',
         'None,',
         'Exact(u64),',

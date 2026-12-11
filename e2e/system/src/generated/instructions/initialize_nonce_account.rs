@@ -99,9 +99,15 @@ impl InitializeNonceAccountInstructionArgs {
 ///
 /// ### Accounts:
 ///
-///   0. `[writable]` nonce_account
-///   1. `[optional]` recent_blockhashes_sysvar (default to `SysvarRecentB1ockHashes11111111111111111111`)
-///   2. `[optional]` rent_sysvar (default to `SysvarRent111111111111111111111111111111111`)
+#[cfg_attr(not(doctest), doc = "  0. `[writable]` nonce_account")]
+#[cfg_attr(
+    not(doctest),
+    doc = "  1. `[optional]` recent_blockhashes_sysvar (default to `SysvarRecentB1ockHashes11111111111111111111`)"
+)]
+#[cfg_attr(
+    not(doctest),
+    doc = "  2. `[optional]` rent_sysvar (default to `SysvarRent111111111111111111111111111111111`)"
+)]
 #[derive(Clone, Debug, Default)]
 pub struct InitializeNonceAccountBuilder {
     nonce_account: Option<solana_address::Address>,
@@ -120,7 +126,10 @@ impl InitializeNonceAccountBuilder {
         self.nonce_account = Some(nonce_account);
         self
     }
-    /// `[optional account, default to 'SysvarRecentB1ockHashes11111111111111111111']`
+    #[cfg_attr(
+        not(doctest),
+        doc = "`[optional account, default to 'SysvarRecentB1ockHashes11111111111111111111']`"
+    )]
     #[inline(always)]
     pub fn recent_blockhashes_sysvar(
         &mut self,
@@ -129,7 +138,10 @@ impl InitializeNonceAccountBuilder {
         self.recent_blockhashes_sysvar = Some(recent_blockhashes_sysvar);
         self
     }
-    /// `[optional account, default to 'SysvarRent111111111111111111111111111111111']`
+    #[cfg_attr(
+        not(doctest),
+        doc = "`[optional account, default to 'SysvarRent111111111111111111111111111111111']`"
+    )]
     #[inline(always)]
     pub fn rent_sysvar(&mut self, rent_sysvar: solana_address::Address) -> &mut Self {
         self.rent_sysvar = Some(rent_sysvar);

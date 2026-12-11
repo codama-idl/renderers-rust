@@ -36,6 +36,7 @@ import { getTypeManifestVisitor } from './getTypeManifestVisitor';
 import { ImportMap } from './ImportMap';
 import { renderValueNode } from './renderValueNodeVisitor';
 import {
+    assertValidRenderedAttributes,
     CargoDependencies,
     Fragment,
     getDiscriminatorConstants,
@@ -348,7 +349,8 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
         v => recordNodeStackVisitor(v, stack),
         v => recordLinkablesOnFirstVisitVisitor(v, linkables),
         // Trees of another major version of the Codama standard have other node kinds and attributes,
-        // so they are rejected before rendering anything.
+        // so they are rejected first. Then, attributes that would be written into generated code as
+        // they are, e.g. sizes that are not numbers, are rejected before rendering anything.
         v =>
             interceptFirstVisitVisitor(v, (node, next) => {
                 if (
@@ -360,6 +362,7 @@ export function getRenderMapVisitor(options: GetRenderMapOptions = {}) {
                         rootVersion: node.version,
                     });
                 }
+                assertValidRenderedAttributes(node);
                 return next(node);
             }),
     );

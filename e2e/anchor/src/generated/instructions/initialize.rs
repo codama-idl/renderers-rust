@@ -94,12 +94,18 @@ impl Default for InitializeInstructionData {
 ///
 /// ### Accounts:
 ///
-///   0. `[writable]` extra_metas_account
-///   1. `[]` guard
-///   2. `[]` mint
-///   3. `[writable, signer]` transfer_hook_authority
-///   4. `[optional]` system_program (default to `11111111111111111111111111111111`)
-///   5. `[writable, signer]` payer
+#[cfg_attr(not(doctest), doc = "  0. `[writable]` extra_metas_account")]
+#[cfg_attr(not(doctest), doc = "  1. `[]` guard")]
+#[cfg_attr(not(doctest), doc = "  2. `[]` mint")]
+#[cfg_attr(
+    not(doctest),
+    doc = "  3. `[writable, signer]` transfer_hook_authority"
+)]
+#[cfg_attr(
+    not(doctest),
+    doc = "  4. `[optional]` system_program (default to `11111111111111111111111111111111`)"
+)]
+#[cfg_attr(not(doctest), doc = "  5. `[writable, signer]` payer")]
 #[derive(Clone, Debug, Default)]
 pub struct InitializeBuilder {
     extra_metas_account: Option<solana_address::Address>,
@@ -141,7 +147,10 @@ impl InitializeBuilder {
         self.transfer_hook_authority = Some(transfer_hook_authority);
         self
     }
-    /// `[optional account, default to '11111111111111111111111111111111']`
+    #[cfg_attr(
+        not(doctest),
+        doc = "`[optional account, default to '11111111111111111111111111111111']`"
+    )]
     #[inline(always)]
     pub fn system_program(&mut self, system_program: solana_address::Address) -> &mut Self {
         self.system_program = Some(system_program);

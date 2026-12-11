@@ -15,15 +15,18 @@ use solana_address::Address;
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, Eq, PartialEq)]
 pub struct GuardV1 {
     pub discriminator: [u8; 8],
-    /// Mint token representing the guard, do not confuse with the mint of the token being transferred.
+    #[cfg_attr(
+        not(doctest),
+        doc = "Mint token representing the guard, do not confuse with the mint of the token being transferred."
+    )]
     pub mint: Address,
-    /// Bump seed for the guard account.
+    #[cfg_attr(not(doctest), doc = "Bump seed for the guard account.")]
     pub bump: u8,
-    /// CPI ruleset for the guard.
+    #[cfg_attr(not(doctest), doc = "CPI ruleset for the guard.")]
     pub cpi_rule: Option<CpiRule>,
-    /// Transfer amount ruleset for the guard.
+    #[cfg_attr(not(doctest), doc = "Transfer amount ruleset for the guard.")]
     pub transfer_amount_rule: Option<TransferAmountRule>,
-    /// Additional fields ruleset for the guard.
+    #[cfg_attr(not(doctest), doc = "Additional fields ruleset for the guard.")]
     pub additional_fields_rule: Vec<MetadataAdditionalFieldRule>,
 }
 

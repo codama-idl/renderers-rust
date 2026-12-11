@@ -124,14 +124,23 @@ impl CreateGuardInstructionArgs {
 ///
 /// ### Accounts:
 ///
-///   0. `[writable]` guard
-///   1. `[writable, signer]` mint
-///   2. `[writable]` mint_token_account
-///   3. `[signer]` guard_authority
-///   4. `[writable, signer]` payer
-///   5. `[optional]` associated_token_program (default to `ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL`)
-///   6. `[optional]` token_program (default to `TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb`)
-///   7. `[optional]` system_program (default to `11111111111111111111111111111111`)
+#[cfg_attr(not(doctest), doc = "  0. `[writable]` guard")]
+#[cfg_attr(not(doctest), doc = "  1. `[writable, signer]` mint")]
+#[cfg_attr(not(doctest), doc = "  2. `[writable]` mint_token_account")]
+#[cfg_attr(not(doctest), doc = "  3. `[signer]` guard_authority")]
+#[cfg_attr(not(doctest), doc = "  4. `[writable, signer]` payer")]
+#[cfg_attr(
+    not(doctest),
+    doc = "  5. `[optional]` associated_token_program (default to `ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL`)"
+)]
+#[cfg_attr(
+    not(doctest),
+    doc = "  6. `[optional]` token_program (default to `TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb`)"
+)]
+#[cfg_attr(
+    not(doctest),
+    doc = "  7. `[optional]` system_program (default to `11111111111111111111111111111111`)"
+)]
 #[derive(Clone, Debug, Default)]
 pub struct CreateGuardBuilder {
     guard: Option<solana_address::Address>,
@@ -180,7 +189,10 @@ impl CreateGuardBuilder {
         self.payer = Some(payer);
         self
     }
-    /// `[optional account, default to 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL']`
+    #[cfg_attr(
+        not(doctest),
+        doc = "`[optional account, default to 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL']`"
+    )]
     #[inline(always)]
     pub fn associated_token_program(
         &mut self,
@@ -189,13 +201,19 @@ impl CreateGuardBuilder {
         self.associated_token_program = Some(associated_token_program);
         self
     }
-    /// `[optional account, default to 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']`
+    #[cfg_attr(
+        not(doctest),
+        doc = "`[optional account, default to 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']`"
+    )]
     #[inline(always)]
     pub fn token_program(&mut self, token_program: solana_address::Address) -> &mut Self {
         self.token_program = Some(token_program);
         self
     }
-    /// `[optional account, default to '11111111111111111111111111111111']`
+    #[cfg_attr(
+        not(doctest),
+        doc = "`[optional account, default to '11111111111111111111111111111111']`"
+    )]
     #[inline(always)]
     pub fn system_program(&mut self, system_program: solana_address::Address) -> &mut Self {
         self.system_program = Some(system_program);
