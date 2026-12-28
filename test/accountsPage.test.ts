@@ -187,11 +187,19 @@ test('it renders fetch functions', () => {
     const renderMap = visit(node, getRenderMapVisitor());
 
     // Then we expect the following fetch functions to be rendered.
-    codeContains(getFromRenderMap(renderMap, 'accounts/test_account.rs').content, [
+    const content = getFromRenderMap(renderMap, 'accounts/test_account.rs').content;
+    codeContains(content, [
         'pub fn fetch_test_account',
         'pub fn fetch_maybe_test_account',
         'pub fn fetch_all_test_account',
         'pub fn fetch_all_maybe_test_account',
+        'rpc.get_account_with_commitment(address, rpc.commitment())',
+        'match fetch_maybe_test_account(rpc, address)?',
+        'rpc.get_multiple_accounts(addresses)',
+    ]);
+    codeDoesNotContains(content, [
+        'fetch_all_test_account(rpc, &[*address])',
+        'fetch_all_maybe_test_account(rpc, &[*address])',
     ]);
 });
 
