@@ -44,8 +44,12 @@ pub fn fetch_nonce(
     rpc: &solana_rpc_client::rpc_client::RpcClient,
     address: &solana_address::Address,
 ) -> Result<crate::shared::DecodedAccount<Nonce>, std::io::Error> {
-    let accounts = fetch_all_nonce(rpc, &[*address])?;
-    Ok(accounts[0].clone())
+    match fetch_maybe_nonce(rpc, address)? {
+        crate::shared::MaybeAccount::Exists(account) => Ok(account),
+        crate::shared::MaybeAccount::NotFound(address) => Err(std::io::Error::other(format!(
+            "Account not found: {address}"
+        ))),
+    }
 }
 
 #[cfg(feature = "fetch")]
@@ -77,8 +81,21 @@ pub fn fetch_maybe_nonce(
     rpc: &solana_rpc_client::rpc_client::RpcClient,
     address: &solana_address::Address,
 ) -> Result<crate::shared::MaybeAccount<Nonce>, std::io::Error> {
-    let accounts = fetch_all_maybe_nonce(rpc, &[*address])?;
-    Ok(accounts[0].clone())
+    let response = rpc
+        .get_account_with_commitment(address, rpc.commitment())
+        .map_err(|e| std::io::Error::other(e.to_string()))?;
+    if let Some(account) = response.value {
+        let data = Nonce::from_bytes(&account.data)?;
+        Ok(crate::shared::MaybeAccount::Exists(
+            crate::shared::DecodedAccount {
+                address: *address,
+                account,
+                data,
+            },
+        ))
+    } else {
+        Ok(crate::shared::MaybeAccount::NotFound(*address))
+    }
 }
 
 #[cfg(feature = "fetch")]
